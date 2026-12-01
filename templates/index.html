@@ -857,8 +857,10 @@ async function startCamera() {
     if (cameraStream) return;
     if (!controlApiToken) {
       document.getElementById('controlPinStatus').textContent =
-        'Camera is locked. Enter the dashboard PIN and press Unlock Controls first.';
-      throw new Error('Verify the dashboard control PIN before starting AI camera processing.');
+        'Dashboard is locked. Scroll to Signal Control Mode, paste the PIN from the Colab server log, and click Unlock Controls.';
+      document.getElementById('cameraStatus').textContent =
+        'Camera has not started: the dashboard control PIN is not verified yet. This is an access-control check, not a camera permission error.';
+      return;
     }
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -878,7 +880,7 @@ async function startCamera() {
     captureTimer = setInterval(sendFrame, 800);
     await sendFrame();
   } catch (e) {
-    document.getElementById('cameraStatus').textContent = 'Camera permission/error: ' + e.message;
+    document.getElementById('cameraStatus').textContent = 'Camera access/processing error: ' + e.message;
   }
 }
 
