@@ -122,6 +122,61 @@ label{color:#9ac7d8}
  .junction-center b{font-size:11px}
  .control-panel .row{grid-template-columns:1fr 1fr}
 }
+
+/* Reference-matched road analytics layout */
+.container>.grid{grid-template-columns:minmax(0,1.18fr) minmax(390px,1fr);grid-auto-flow:row;align-items:start}
+.camera-panel{grid-column:1;grid-row:1 / span 2;min-height:540px}
+.intersection-panel{grid-column:2;grid-row:1}
+.metrics-panel{grid-column:2;grid-row:2}
+.directions-panel{grid-column:1;grid-row:3}
+.current-signal-panel{grid-column:2;grid-row:3}
+.emergency-panel{grid-column:1;grid-row:4}
+.ml-panel{grid-column:2;grid-row:4}
+.operational-panel{grid-column:1;grid-row:5}
+.validation-panel{grid-column:2;grid-row:5}
+.confidence-panel{grid-column:1;grid-row:6}
+.manual-predict-panel{max-width:1720px;width:96%;margin:0 auto 14px}
+.bottom-grid{width:96%;max-width:1720px;margin:0 auto 22px;display:grid;grid-template-columns:minmax(0,1.18fr) minmax(390px,1fr);gap:14px;align-items:stretch}
+.bottom-grid .card{height:100%;margin:0}
+.vehicle-stat{display:grid;grid-template-columns:24px 1fr;grid-template-rows:auto auto;column-gap:7px;align-items:center;min-height:67px}
+.vehicle-icon{grid-column:1;grid-row:1 / span 2;font-size:19px;filter:drop-shadow(0 0 6px rgba(34,211,238,.25))}
+.vehicle-name{grid-column:2;grid-row:1;align-self:end;font-size:10px;color:#8fb8cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vehicle-stat strong{grid-column:2;grid-row:2;margin-top:2px;align-self:start;font-size:22px}
+.meter-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.meter-card{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:10px 6px;border:1px solid #164765;border-radius:9px;background:linear-gradient(180deg,#0a263d,#071a2c)}
+.meter-card>b{font-size:10px;letter-spacing:.9px;color:#b7eaf7;text-align:center}
+.meter-card>small{font-size:9px;line-height:1.4;color:#80a9bd;text-align:center;min-height:25px}
+.meter-dial{--meter:0deg;width:142px;height:142px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from 225deg,#22d3ee 0deg,var(--meter),#173c53 var(--meter),#173c53 270deg,transparent 270deg 360deg);position:relative;filter:drop-shadow(0 0 9px rgba(34,211,238,.13))}
+.meter-dial:before{content:"";position:absolute;inset:9px;border-radius:50%;background:#071a2b;border:1px solid #164765}
+.meter-core{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}
+.meter-core strong{font-size:25px;color:#e3fbff;font-variant-numeric:tabular-nums}
+.meter-core small{font-size:8px;color:#75c9df;letter-spacing:1.1px}
+.stop-dial{background:conic-gradient(from 225deg,#45d6a0 0deg,var(--meter),#173c53 var(--meter),#173c53 270deg,transparent 270deg 360deg)}
+.flow-lanes{display:grid;gap:8px;margin-top:14px;padding-top:13px;border-top:1px solid #16415b}
+.flow-lane{display:grid;grid-template-columns:45px 1fr 27px;align-items:center;gap:9px}
+.flow-lane>span{font-size:9px;font-weight:850;letter-spacing:.8px;color:#92c4d7}
+.flow-lane>b{font-size:10px;color:#d8f7ff;text-align:right}
+.flow-track{height:7px;border-radius:20px;background:#15364c;overflow:hidden}
+.flow-track i{display:block;height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#0ea5e9,#22d3ee,#35e0aa);transition:width .25s}
+.junction-map{height:330px}
+.approach.is-active{border-color:#1ad6a2;box-shadow:0 0 16px rgba(26,214,162,.18)}
+.approach.is-active .phase-text{color:#67f4bd}
+.camera-panel #serverCameraFeed{width:100%;height:180px;object-fit:contain;margin-top:12px!important}
+@media(max-width:1120px){
+ .container>.grid{grid-template-columns:minmax(0,1fr)}
+ .grid .camera-panel,.grid .intersection-panel,.grid .metrics-panel,.grid .directions-panel,.grid .current-signal-panel,.grid .emergency-panel,.grid .ml-panel,.grid .operational-panel,.grid .validation-panel,.grid .confidence-panel{grid-column:1;grid-row:auto}
+ .camera-panel{min-height:0}
+ .bottom-grid{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+ .manual-predict-panel{width:94%}
+ .bottom-grid{width:94%;grid-template-columns:minmax(0,1fr)}
+ .meter-dial{width:118px;height:118px}
+ .meter-core strong{font-size:21px}
+ .junction-map{height:320px}
+ .camera-panel #serverCameraFeed{height:160px}
+ .flow-lane{grid-template-columns:42px 1fr 25px}
+}
 </style>
 </head>
 <body>
@@ -151,8 +206,8 @@ label{color:#9ac7d8}
 <p class="muted">Counts from this camera are assigned to its selected road direction; this is not independent four-way sensing. Queue count uses a configurable normalized rectangle: set TRAFFIC_QUEUE_ROI=x1,y1,x2,y2 in the server environment. Speed is image motion in pixels/second, not calibrated km/h. A real four-road junction needs a separate calibrated camera/ROI for each approach.</p>
 </div>
 <div class="card metrics-panel"><h2>REAL-TIME TRAFFIC DATA</h2><div class="stats">
-<div class="stat">Cars<strong id="cars">{{state.cars}}</strong></div><div class="stat">Bikes<strong id="bikes">{{state.bikes}}</strong></div><div class="stat">Buses<strong id="buses">{{state.buses}}</strong></div><div class="stat">Trucks<strong id="trucks">{{state.trucks}}</strong></div><div class="stat">Auto-rickshaws<strong id="auto_rickshaws">{{state.auto_rickshaws}}</strong></div>
-<div class="stat">Total Vehicles<strong id="traffic">{{state.traffic}}</strong></div><div class="stat">Pedestrians<strong id="pedestrians">{{state.pedestrians}}</strong></div><div class="stat">Image Motion (px/s)<strong id="speed">{{state.speed}}</strong></div><div class="stat">Density<strong id="density">{{state.density}}</strong></div><div class="stat">Queue ROI Estimate<strong id="queue_length">{{state.queue_length}}</strong></div><div class="stat">Estimated Stop Time (s)<strong id="avg_waiting_time">{{state.avg_waiting_time}}</strong></div>
+<div class="stat vehicle-stat"><span class="vehicle-icon">🚗</span><span class="vehicle-name">Cars</span><strong id="cars">{{state.cars}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">🏍️</span><span class="vehicle-name">Bikes</span><strong id="bikes">{{state.bikes}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">🚌</span><span class="vehicle-name">Buses</span><strong id="buses">{{state.buses}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">🚚</span><span class="vehicle-name">Trucks</span><strong id="trucks">{{state.trucks}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">🛺</span><span class="vehicle-name">Auto-rickshaws</span><strong id="auto_rickshaws">{{state.auto_rickshaws}}</strong></div>
+<div class="stat vehicle-stat"><span class="vehicle-icon">🚦</span><span class="vehicle-name">Total Vehicles</span><strong id="traffic">{{state.traffic}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">🚶</span><span class="vehicle-name">Pedestrians</span><strong id="pedestrians">{{state.pedestrians}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">📡</span><span class="vehicle-name">Image Motion (px/s)</span><strong id="speed">{{state.speed}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">◈</span><span class="vehicle-name">Density</span><strong id="density">{{state.density}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">🚘</span><span class="vehicle-name">Queue ROI Estimate</span><strong id="queue_length">{{state.queue_length}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">⏱️</span><span class="vehicle-name">Estimated Stop Time (s)</span><strong id="avg_waiting_time">{{state.avg_waiting_time}}</strong></div>
 </div></div>
 <div class="card directions-panel"><h2>DIRECTION-WISE LIVE MONITORING</h2><div class="directions" id="directions"></div><div class="signal-meta"><span>Active direction: <b id="active">{{state.active_direction}}</b></span><span>Green duration: <b id="green_time">{{state.green_time}}</b>s</span><span>Re-evaluation in: <b id="countdown">{{state.countdown}}</b>s</span></div></div>
 </div>
@@ -237,7 +292,29 @@ label{color:#9ac7d8}
 <div class="card manual-predict-panel"><h2>🧪 MANUAL ML PREDICTION</h2><form action="{{url_for('predict')}}" method="post">
 <div class="row"><div><label>Location ID</label><input type="number" name="location_id" value="1" required></div><div><label>Traffic Volume</label><input type="number" step="0.01" name="traffic_volume" value="10" required></div><div><label>Average Vehicle Speed</label><input type="number" step="0.01" name="avg_vehicle_speed" value="30" required></div><div><label>Cars</label><input type="number" name="vehicle_count_cars" value="5" required></div><div><label>Trucks</label><input type="number" name="vehicle_count_trucks" value="1" required></div><div><label>Bikes</label><input type="number" name="vehicle_count_bikes" value="2" required></div><div><label>Weather</label><select name="weather_condition"><option>Sunny</option><option>Cloudy</option><option>Rainy</option><option>Foggy</option><option>Windy</option></select></div><div><label>Temperature</label><input type="number" step="0.01" name="temperature" value="25" required></div><div><label>Humidity</label><input type="number" step="0.01" name="humidity" value="60" required></div><div><label>Accident</label><select name="accident_reported"><option value="0">No</option><option value="1">Yes</option></select></div><div><label>Hour</label><input type="number" name="hour" value="12" min="0" max="23" required></div><div><label>Minute</label><input type="number" name="minute" value="0" min="0" max="59" required></div><div><label>Day</label><input type="number" name="day" value="1" min="1" max="31" required></div><div><label>Month</label><input type="number" name="month" value="1" min="1" max="12" required></div><div><label>Emergency</label><select name="emergency_detected"><option value="0">No</option><option value="1">Yes</option></select></div></div><button type="submit">🚦 Predict Signal</button></form></div>
 </div>
-<div class="card history-panel"><div class="section-head"><h2>📈 TRAFFIC HISTORY</h2><span class="pill-small">LAST 40 RECORDS</span></div><div class="chart-wrap"><canvas id="trafficChart" width="1000" height="300" aria-label="Traffic count history chart"></canvas></div><div class="chart-legend" id="chartSummary">Waiting for recorded traffic history…</div><p class="muted">Chart is drawn from the app’s CSV history endpoint. It will populate as frames are processed.</p></div>
+<div class="bottom-grid"><div class="card history-panel"><div class="section-head"><h2>📈 TRAFFIC HISTORY</h2><span class="pill-small">LAST 40 RECORDS</span></div><div class="chart-wrap"><canvas id="trafficChart" width="1000" height="300" aria-label="Traffic count history chart"></canvas></div><div class="chart-legend" id="chartSummary">Waiting for recorded traffic history…</div><p class="muted">Chart is drawn from the app’s CSV history endpoint. It will populate as frames are processed.</p></div>
+
+<div class="card flow-meters-panel">
+  <div class="section-head"><h2>VEHICLE FLOW & ROAD SPEED</h2><span class="pill-small" id="flowCameraDirection">CAMERA APPROACH: —</span></div>
+  <div class="meter-pair">
+    <div class="meter-card">
+      <div class="meter-dial" id="motionMeter" style="--meter:0deg"><div class="meter-core"><strong id="motionMeterValue">0.0</strong><small>PX / SEC</small></div></div>
+      <b>IMAGE MOTION</b><small>Estimated movement from camera frames</small>
+    </div>
+    <div class="meter-card">
+      <div class="meter-dial stop-dial" id="stopMeter" style="--meter:0deg"><div class="meter-core"><strong id="stopMeterValue">0.0</strong><small>SECONDS</small></div></div>
+      <b>ESTIMATED STOP TIME</b><small>Queue waiting estimate from current camera view</small>
+    </div>
+  </div>
+  <div class="flow-lanes" id="flowLanes">
+    <div class="flow-lane"><span>NORTH</span><div class="flow-track"><i id="flowNorth"></i></div><b id="flowNorthValue">0</b></div>
+    <div class="flow-lane"><span>EAST</span><div class="flow-track"><i id="flowEast"></i></div><b id="flowEastValue">0</b></div>
+    <div class="flow-lane"><span>SOUTH</span><div class="flow-track"><i id="flowSouth"></i></div><b id="flowSouthValue">0</b></div>
+    <div class="flow-lane"><span>WEST</span><div class="flow-track"><i id="flowWest"></i></div><b id="flowWestValue">0</b></div>
+  </div>
+  <p class="muted">Image motion is measured in pixels per second, not calibrated road speed in km/h. Lane totals represent the configured camera coverage; unobserved approaches remain zero until separate camera feeds are installed.</p>
+</div>
+</div>
 <script>
 let emergency = false;
 let cameraStream = null;
@@ -460,29 +537,64 @@ function renderLiveCameraActivity(state) {
 function updateJunction(s) {
   const directions = ['North', 'East', 'South', 'West'];
   const counts = s.directions || {};
+  const approaches = s.approaches || {};
   const activeDirection = String(s.active_direction || '');
   const overallPhase = String(s.signal || 'Red');
   directions.forEach(direction => {
-    const isActive = direction === activeDirection;
-    let phase = isActive ? overallPhase : 'Red';
-    if (overallPhase === 'All Red') phase = 'All Red';
+    const apiApproach = approaches[direction] || {};
+    const isActive = apiApproach.active !== undefined
+      ? Boolean(apiApproach.active) : direction === activeDirection;
+    const phase = String(apiApproach.signal || (isActive ? overallPhase : 'Red'));
     const phaseKey = phase === 'All Red' ? 'red' : phase.toLowerCase();
     const head = document.getElementById('junctionSignal' + direction);
     if (head) head.querySelectorAll('.lamp').forEach(lamp => {
       lamp.classList.toggle('active', lamp.classList.contains(phaseKey));
     });
+    const vehicles = apiApproach.vehicles !== undefined
+      ? apiApproach.vehicles : (counts[direction] || 0);
     const count = document.getElementById('junctionCount' + direction);
-    if (count) count.textContent = Number(counts[direction] || 0).toLocaleString() + ' VEHICLES';
+    if (count) count.textContent = Number(vehicles || 0).toLocaleString() + ' VEHICLES';
     const status = document.getElementById('junctionStatus' + direction);
+    const seconds = Number(apiApproach.countdown ?? (isActive ? s.countdown : 0)) || 0;
     if (status) status.textContent = phase.toUpperCase() +
-      (isActive ? ' · ' + Number(s.countdown || 0) + 's LEFT' : ' · WAITING');
+      (isActive ? ' · ' + seconds + 's LEFT' : ' · WAITING');
     const approach = document.getElementById('approach' + direction);
-    if (approach) approach.classList.toggle('is-active', isActive && overallPhase === 'Green');
+    if (approach) approach.classList.toggle('is-active', isActive && phase === 'Green');
   });
   const live = document.getElementById('junctionLiveStatus');
   if (live) live.textContent = s.updated_at && !['Not started', 'Camera stopped'].includes(s.updated_at)
     ? 'LIVE SIGNAL DATA · ' + (s.mode || 'AUTO').toUpperCase()
     : 'WAITING FOR CAMERA DATA';
+}
+
+function updateFlowMeters(s) {
+  const flow = s.flow_metrics || {};
+  const motion = Math.max(0, Number(flow.image_motion_px_s ?? s.speed ?? 0));
+  const stop = Math.max(0, Number(flow.estimated_stop_time_s ?? s.avg_waiting_time ?? 0));
+  const motionValue = document.getElementById('motionMeterValue');
+  const stopValue = document.getElementById('stopMeterValue');
+  if (motionValue) motionValue.textContent = motion.toFixed(1);
+  if (stopValue) stopValue.textContent = stop.toFixed(1);
+  const motionMeter = document.getElementById('motionMeter');
+  const stopMeter = document.getElementById('stopMeter');
+  if (motionMeter) motionMeter.style.setProperty('--meter', Math.min(270, motion / 120 * 270) + 'deg');
+  if (stopMeter) stopMeter.style.setProperty('--meter', Math.min(270, stop / 120 * 270) + 'deg');
+
+  const selectedDirection = s.camera_direction || (cameraStream
+    ? document.getElementById('browserCameraDirection').value : '—');
+  const directionLabel = document.getElementById('flowCameraDirection');
+  if (directionLabel) directionLabel.textContent = 'CAMERA APPROACH: ' + String(selectedDirection || '—').toUpperCase();
+
+  const counts = s.directions || {};
+  const maximum = Math.max(1, ...['North','East','South','West'].map(d => Number(counts[d] || 0)));
+  ['North','East','South','West'].forEach(direction => {
+    const key = direction.toLowerCase();
+    const value = Number(counts[direction] || 0);
+    const bar = document.getElementById('flow' + direction);
+    const label = document.getElementById('flow' + direction + 'Value');
+    if (bar) bar.style.width = Math.min(100, value / maximum * 100) + '%';
+    if (label) label.textContent = value.toLocaleString();
+  });
 }
 
 function render(s) {
@@ -568,11 +680,12 @@ function render(s) {
     box.appendChild(div);
   }
   updateJunction(s);
+  updateFlowMeters(s);
 }
 
 async function refresh() {
   try {
-    const r = await fetch('/api/state', {cache:'no-store'});
+    const r = await fetch('/api/dashboard', {cache:'no-store'});
     render(await r.json());
   } catch (e) {}
 }
