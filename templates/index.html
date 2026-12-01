@@ -177,6 +177,36 @@ label{color:#9ac7d8}
  .camera-panel #serverCameraFeed{height:160px}
  .flow-lane{grid-template-columns:42px 1fr 25px}
 }
+
+/* Keep the reference dashboard as the first visible analytics layer. */
+.container>.grid{grid-template-columns:minmax(0,1.18fr) minmax(390px,1fr)}
+.camera-panel{grid-column:1;grid-row:1 / span 2}
+.intersection-panel{grid-column:2;grid-row:1}
+.metrics-panel{grid-column:2;grid-row:2}
+.supplementary-grid{width:96%;max-width:1720px;margin:0 auto 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.supplementary-grid .card{margin:0}
+.supplementary-grid .directions-panel{grid-column:1}
+.supplementary-grid .current-signal-panel{grid-column:2}
+.supplementary-grid .emergency-panel{grid-column:1}
+.supplementary-grid .ml-panel{grid-column:2}
+.supplementary-grid .operational-panel{grid-column:1}
+.supplementary-grid .validation-panel{grid-column:2}
+.supplementary-grid .confidence-panel{grid-column:1}
+.manual-predict-panel{max-width:1720px;width:96%;margin:0 auto 14px}
+.bottom-grid{width:96%;max-width:1720px;margin:0 auto 22px;display:grid;grid-template-columns:minmax(0,1.18fr) minmax(390px,1fr);gap:14px;align-items:stretch}
+.bottom-grid .card{height:100%;margin:0}
+@media(max-width:1120px){
+ .container>.grid{grid-template-columns:minmax(0,1fr)}
+ .grid .camera-panel,.grid .intersection-panel,.grid .metrics-panel{grid-column:1;grid-row:auto}
+ .supplementary-grid{grid-template-columns:minmax(0,1fr)}
+ .supplementary-grid .card{grid-column:1}
+ .bottom-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:650px){
+ .supplementary-grid,.bottom-grid,.manual-predict-panel{width:94%}
+ .supplementary-grid{grid-template-columns:minmax(0,1fr)}
+ .supplementary-grid .card{grid-column:1}
+}
 </style>
 </head>
 <body>
@@ -209,10 +239,10 @@ label{color:#9ac7d8}
 <div class="stat vehicle-stat"><span class="vehicle-icon">🚗</span><span class="vehicle-name">Cars</span><strong id="cars">{{state.cars}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">🏍️</span><span class="vehicle-name">Bikes</span><strong id="bikes">{{state.bikes}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">🚌</span><span class="vehicle-name">Buses</span><strong id="buses">{{state.buses}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">🚚</span><span class="vehicle-name">Trucks</span><strong id="trucks">{{state.trucks}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">🛺</span><span class="vehicle-name">Auto-rickshaws</span><strong id="auto_rickshaws">{{state.auto_rickshaws}}</strong></div>
 <div class="stat vehicle-stat"><span class="vehicle-icon">🚦</span><span class="vehicle-name">Total Vehicles</span><strong id="traffic">{{state.traffic}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">🚶</span><span class="vehicle-name">Pedestrians</span><strong id="pedestrians">{{state.pedestrians}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">📡</span><span class="vehicle-name">Image Motion (px/s)</span><strong id="speed">{{state.speed}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">◈</span><span class="vehicle-name">Density</span><strong id="density">{{state.density}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">🚘</span><span class="vehicle-name">Queue ROI Estimate</span><strong id="queue_length">{{state.queue_length}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">⏱️</span><span class="vehicle-name">Estimated Stop Time (s)</span><strong id="avg_waiting_time">{{state.avg_waiting_time}}</strong></div>
 </div></div>
-<div class="card directions-panel"><h2>DIRECTION-WISE LIVE MONITORING</h2><div class="directions" id="directions"></div><div class="signal-meta"><span>Active direction: <b id="active">{{state.active_direction}}</b></span><span>Green duration: <b id="green_time">{{state.green_time}}</b>s</span><span>Re-evaluation in: <b id="countdown">{{state.countdown}}</b>s</span></div></div>
+
 </div>
 <div>
-<div class="card current-signal-panel"><h2>ACTIVE SIGNAL PHASE</h2><div id="signal" class="signal green">🟢 {{state.signal}}</div><p id="message" style="text-align:center">{{state.signal_message}}</p><div class="signal-meta"><span>Mode: <b id="signalMode">{{state.mode}}</b></span><span>Re-evaluation: <b id="signalCountdown">{{state.countdown}}</b>s</span></div><p class="muted">Last update: <span id="updated">{{state.updated_at}}</span></p></div>
+
 
 <div class="card intersection-panel">
   <div class="section-head"><h2>LIVE FOUR-WAY INTERSECTION</h2><span class="live-indicator" id="junctionLiveStatus">WAITING FOR CAMERA DATA</span></div>
@@ -228,6 +258,39 @@ label{color:#9ac7d8}
   <div class="junction-legend"><span><i class="legend-dot is-green"></i> GREEN · GO</span><span><i class="legend-dot is-yellow"></i> YELLOW · CLEAR</span><span><i class="legend-dot is-red"></i> RED · STOP</span></div>
   <p class="muted">Signal indicators follow the live Flask signal state. Vehicle counts are assigned to the configured camera approach; independent four-road counts require separate calibrated camera feeds.</p>
 </div>
+
+
+
+
+
+</div></div>
+
+</div>
+<div class="bottom-grid"><div class="card history-panel"><div class="section-head"><h2>📈 TRAFFIC HISTORY</h2><span class="pill-small">LAST 40 RECORDS</span></div><div class="chart-wrap"><canvas id="trafficChart" width="1000" height="300" aria-label="Traffic count history chart"></canvas></div><div class="chart-legend" id="chartSummary">Waiting for recorded traffic history…</div><p class="muted">Chart is drawn from the app’s CSV history endpoint. It will populate as frames are processed.</p></div>
+
+<div class="card flow-meters-panel">
+  <div class="section-head"><h2>VEHICLE FLOW & ROAD SPEED</h2><span class="pill-small" id="flowCameraDirection">CAMERA APPROACH: —</span></div>
+  <div class="meter-pair">
+    <div class="meter-card">
+      <div class="meter-dial" id="motionMeter" style="--meter:0deg"><div class="meter-core"><strong id="motionMeterValue">0.0</strong><small>PX / SEC</small></div></div>
+      <b>IMAGE MOTION</b><small>Estimated movement from camera frames</small>
+    </div>
+    <div class="meter-card">
+      <div class="meter-dial stop-dial" id="stopMeter" style="--meter:0deg"><div class="meter-core"><strong id="stopMeterValue">0.0</strong><small>SECONDS</small></div></div>
+      <b>ESTIMATED STOP TIME</b><small>Queue waiting estimate from current camera view</small>
+    </div>
+  </div>
+  <div class="flow-lanes" id="flowLanes">
+    <div class="flow-lane"><span>NORTH</span><div class="flow-track"><i id="flowNorth"></i></div><b id="flowNorthValue">0</b></div>
+    <div class="flow-lane"><span>EAST</span><div class="flow-track"><i id="flowEast"></i></div><b id="flowEastValue">0</b></div>
+    <div class="flow-lane"><span>SOUTH</span><div class="flow-track"><i id="flowSouth"></i></div><b id="flowSouthValue">0</b></div>
+    <div class="flow-lane"><span>WEST</span><div class="flow-track"><i id="flowWest"></i></div><b id="flowWestValue">0</b></div>
+  </div>
+  <p class="muted">Image motion is measured in pixels per second, not calibrated road speed in km/h. Lane totals represent the configured camera coverage; unobserved approaches remain zero until separate camera feeds are installed.</p>
+</div>
+</div>
+<div class="supplementary-grid"><div class="card directions-panel"><h2>DIRECTION-WISE LIVE MONITORING</h2><div class="directions" id="directions"></div><div class="signal-meta"><span>Active direction: <b id="active">{{state.active_direction}}</b></span><span>Green duration: <b id="green_time">{{state.green_time}}</b>s</span><span>Re-evaluation in: <b id="countdown">{{state.countdown}}</b>s</span></div></div>
+<div class="card current-signal-panel"><h2>ACTIVE SIGNAL PHASE</h2><div id="signal" class="signal green">🟢 {{state.signal}}</div><p id="message" style="text-align:center">{{state.signal_message}}</p><div class="signal-meta"><span>Mode: <b id="signalMode">{{state.mode}}</b></span><span>Re-evaluation: <b id="signalCountdown">{{state.countdown}}</b>s</span></div><p class="muted">Last update: <span id="updated">{{state.updated_at}}</span></p></div>
 <div class="card emergency-panel"><h2>🚨 Automatic Emergency Detection</h2><div id="emergency" class="emergency">🟢 Monitoring for Ambulance / Fire Truck</div><p><b>Detection:</b> <span id="emergencyType">None</span></p><p><b>Direction:</b> <span id="emergencyDirection">—</span> &nbsp; <b>Model Confidence:</b> <span id="emergencyConfidence">0%</span></p><p class="muted" id="emergencyStatus">No ambulance or fire-truck candidate in the current frame.</p><p class="muted">Candidate confidence is the AI model score, not verified accuracy. GREEN priority activates only after repeated-frame confirmation. Police, buses and ordinary trucks do not trigger emergency priority.</p><button class="secondary" onclick="clearEmergency()">Clear / Test Reset</button></div>
 <div class="card ml-panel"><h2>🤖 ML MODEL EVALUATION</h2>
 <div class="stats">
@@ -287,34 +350,9 @@ label{color:#9ac7d8}
 <div class="card confidence-panel"><h2>📊 LIVE DETECTION CONFIDENCE</h2>
 <div class="stats"><div class="stat">Current Camera Result<strong id="liveConfidence">{% if state.live_confidence is not none %}{{state.live_confidence}}%{% else %}Waiting for detections{% endif %}</strong></div>
 <div class="stat">Objects Evaluated<strong id="liveConfidenceSamples">{{state.live_confidence_samples}}</strong></div></div>
-<p class="muted">Updates with live camera frames. This is the average YOLO model score for detected cars, two-wheelers, buses, trucks and auto-rickshaws; pedestrian and emergency scores are shown separately. It is a confidence score, not accuracy. Vehicle accuracy must be measured against manually labelled video frames.</p></div>
-</div></div>
+<p class="muted">Updates with live camera frames. This is the average YOLO model score for detected cars, two-wheelers, buses, trucks and auto-rickshaws; pedestrian and emergency scores are shown separately. It is a confidence score, not accuracy. Vehicle accuracy must be measured against manually labelled video frames.</p></div></div>
 <div class="card manual-predict-panel"><h2>🧪 MANUAL ML PREDICTION</h2><form action="{{url_for('predict')}}" method="post">
 <div class="row"><div><label>Location ID</label><input type="number" name="location_id" value="1" required></div><div><label>Traffic Volume</label><input type="number" step="0.01" name="traffic_volume" value="10" required></div><div><label>Average Vehicle Speed</label><input type="number" step="0.01" name="avg_vehicle_speed" value="30" required></div><div><label>Cars</label><input type="number" name="vehicle_count_cars" value="5" required></div><div><label>Trucks</label><input type="number" name="vehicle_count_trucks" value="1" required></div><div><label>Bikes</label><input type="number" name="vehicle_count_bikes" value="2" required></div><div><label>Weather</label><select name="weather_condition"><option>Sunny</option><option>Cloudy</option><option>Rainy</option><option>Foggy</option><option>Windy</option></select></div><div><label>Temperature</label><input type="number" step="0.01" name="temperature" value="25" required></div><div><label>Humidity</label><input type="number" step="0.01" name="humidity" value="60" required></div><div><label>Accident</label><select name="accident_reported"><option value="0">No</option><option value="1">Yes</option></select></div><div><label>Hour</label><input type="number" name="hour" value="12" min="0" max="23" required></div><div><label>Minute</label><input type="number" name="minute" value="0" min="0" max="59" required></div><div><label>Day</label><input type="number" name="day" value="1" min="1" max="31" required></div><div><label>Month</label><input type="number" name="month" value="1" min="1" max="12" required></div><div><label>Emergency</label><select name="emergency_detected"><option value="0">No</option><option value="1">Yes</option></select></div></div><button type="submit">🚦 Predict Signal</button></form></div>
-</div>
-<div class="bottom-grid"><div class="card history-panel"><div class="section-head"><h2>📈 TRAFFIC HISTORY</h2><span class="pill-small">LAST 40 RECORDS</span></div><div class="chart-wrap"><canvas id="trafficChart" width="1000" height="300" aria-label="Traffic count history chart"></canvas></div><div class="chart-legend" id="chartSummary">Waiting for recorded traffic history…</div><p class="muted">Chart is drawn from the app’s CSV history endpoint. It will populate as frames are processed.</p></div>
-
-<div class="card flow-meters-panel">
-  <div class="section-head"><h2>VEHICLE FLOW & ROAD SPEED</h2><span class="pill-small" id="flowCameraDirection">CAMERA APPROACH: —</span></div>
-  <div class="meter-pair">
-    <div class="meter-card">
-      <div class="meter-dial" id="motionMeter" style="--meter:0deg"><div class="meter-core"><strong id="motionMeterValue">0.0</strong><small>PX / SEC</small></div></div>
-      <b>IMAGE MOTION</b><small>Estimated movement from camera frames</small>
-    </div>
-    <div class="meter-card">
-      <div class="meter-dial stop-dial" id="stopMeter" style="--meter:0deg"><div class="meter-core"><strong id="stopMeterValue">0.0</strong><small>SECONDS</small></div></div>
-      <b>ESTIMATED STOP TIME</b><small>Queue waiting estimate from current camera view</small>
-    </div>
-  </div>
-  <div class="flow-lanes" id="flowLanes">
-    <div class="flow-lane"><span>NORTH</span><div class="flow-track"><i id="flowNorth"></i></div><b id="flowNorthValue">0</b></div>
-    <div class="flow-lane"><span>EAST</span><div class="flow-track"><i id="flowEast"></i></div><b id="flowEastValue">0</b></div>
-    <div class="flow-lane"><span>SOUTH</span><div class="flow-track"><i id="flowSouth"></i></div><b id="flowSouthValue">0</b></div>
-    <div class="flow-lane"><span>WEST</span><div class="flow-track"><i id="flowWest"></i></div><b id="flowWestValue">0</b></div>
-  </div>
-  <p class="muted">Image motion is measured in pixels per second, not calibrated road speed in km/h. Lane totals represent the configured camera coverage; unobserved approaches remain zero until separate camera feeds are installed.</p>
-</div>
-</div>
 <script>
 let emergency = false;
 let cameraStream = null;
