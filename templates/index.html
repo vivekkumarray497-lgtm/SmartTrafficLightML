@@ -678,7 +678,11 @@ function render(s) {
   document.getElementById('manualModeBtn').className = s.mode === 'Manual' ? 'selected' : 'secondary';
   document.getElementById('applyManualBtn').disabled = s.mode !== 'Manual';
   document.getElementById('modeStatus').textContent = s.mode === 'Manual' ? 'Manual demo mode: selected direction is shown GREEN.' : 'Auto mode: adaptive controller selects the priority direction.';
-  document.getElementById('systemStatus').textContent = '● ' + (cameraStream ? 'BROWSER CAMERA ACTIVE' : 'DASHBOARD READY');
+  const cameraHasFreshData = s.updated_at && !['Not started', 'Camera stopped'].includes(s.updated_at);
+  document.getElementById('systemStatus').textContent = '● ' + (
+    cameraStream ? 'BROWSER CAMERA ACTIVE' :
+    cameraHasFreshData ? 'CAMERA DATA ACTIVE' : 'WAITING FOR CAMERA'
+  );
 
   const em = document.getElementById('emergency');
   const hasEmergencyCandidate = Boolean(s.emergency_candidate_type);
