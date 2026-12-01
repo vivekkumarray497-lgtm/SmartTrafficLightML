@@ -10,7 +10,7 @@ A Flask-based smart traffic management application that combines computer vision
 - YOLO-based detection of cars, motorcycles, buses, trucks, auto-rickshaws and pedestrians
 - YOLO-World detection for ambulance and fire-truck priority
 - Consecutive-frame emergency confirmation with Yellow and All-Red clearance before emergency Green
-- Camera-direction traffic assignment (North, South, East, West); one camera reports only its configured approach, not four independent approaches
+- Camera-direction assignment supports North/South/East/West single-approach mode or Intersection Auto-Zones, which estimates approach counts from YOLO box centres in a centered full-junction image
 - Consistent traffic-density classification including zero-traffic state and adaptive green-time selection
 - Vehicle tracking and approximate speed estimation
 - Queue and waiting indicators
@@ -95,7 +95,7 @@ Edit `camera_config.py` and add another dictionary to `CAMERAS`:
 },
 ```
 
-Use `0`, `1`, etc. for USB camera indices, a reachable RTSP/HTTP stream URL for an IP camera, or a video file path for testing. Replace the sample URL and credentials with values from your camera; do not commit real passwords to a public repository. Set `ACTIVE_CAMERA_ID` to the source you want selected at startup. The dashboard's **Configured Server Cameras** selector switches between entries. The configured direction is used for counts from that server camera, so set it to the lane/direction that camera actually watches. Only one server-side camera source is active at a time; the browser camera path is separate. Cloud hosts cannot access a webcam physically attached to your personal computer, and IP streams must be reachable from the host.
+Use `0`, `1`, etc. for USB camera indices, a reachable RTSP/HTTP stream URL for an IP camera, or a video file path for testing. Replace the sample URL and credentials with values from your camera; do not commit real passwords to a public repository. Set `ACTIVE_CAMERA_ID` to the source you want selected at startup. The dashboard's **Configured Server Cameras** selector switches between entries. For a single-road camera, set direction to the approach it watches. For an overhead/full-junction view, set direction to `Intersection` to split detections into four image-centred zones. The junction should be close to the image centre; this is a visual zone estimate, not calibrated lane tracking. Only one server-side camera source is active at a time; the browser camera path is separate. Cloud hosts cannot access a webcam physically attached to your personal computer, and IP streams must be reachable from the host.
 
 ## API Endpoints
 
@@ -195,7 +195,7 @@ Dataset page: https://universe.roboflow.com/shubhams-workspace-wokrm/vehicle-det
 
 A direction change now follows the demonstration sequence **Yellow (3 seconds) → All Red (1 second) → next Green**. Emergency priority and manual direction changes use the same clearance sequence; the dashboard reports emergency priority as active only after the emergency direction has actually received Green. App startup and camera reset/disconnect enter an All-Red safe hold. If no valid camera frame arrives for 3 seconds, the server-side feed monitor resets signal state to All Red; browser-camera heartbeats prevent an unavailable server webcam from overriding a working browser feed. Manual and emergency controls are rejected until a fresh camera frame exists. These timings are project-demo defaults, not a certified traffic-signal controller or an approved road-safety timing plan.
 
-A single camera is assigned to one configured road approach. Selecting "North" does not infer the physical direction of each vehicle in the whole junction; all detections from that camera are counted under that configured approach. A real four-way installation needs separate, calibrated camera/ROI coverage for each approach and a dedicated multi-camera tracking design.
+A single-approach camera is assigned to its configured road direction. In `Intersection` Auto-Zones mode, the camera must cover the complete junction with the intersection near the frame centre; detections are grouped by the quadrant containing each vehicle centre. This provides a directional estimate for a full-junction demo, but does not replace calibrated lane ROIs or separate cameras where roads overlap, occlude one another, or extend beyond the image.
 
 ## API request protection
 
