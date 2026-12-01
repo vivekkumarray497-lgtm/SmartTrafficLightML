@@ -14,3 +14,4 @@ model/traffic_vehicle_detector.pt
 data/verified_signal_training.csv
 model/verified_camera_signal_model.pkl
 reports/verified_camera_signal_evaluation.json
+data/uploaded_videos/
