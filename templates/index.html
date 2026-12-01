@@ -6,16 +6,132 @@
 <style>
 :root{color-scheme:dark;--bg:#080d18;--line:#263650;--text:#e7eefb;--muted:#91a2bd;--blue:#60a5fa}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at 15% 0%,#17233b 0,#080d18 42%);color:var(--text);min-height:100vh}header{padding:22px max(3%,calc((100% - 1500px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;background:rgba(9,15,28,.88);border-bottom:1px solid var(--line);text-align:left;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}header h1{font-size:clamp(21px,2.4vw,30px);margin:0 0 7px;letter-spacing:-.5px}header .subtitle{margin:0;color:var(--muted);font-size:13px}.container{width:94%;max-width:1500px;margin:24px auto}.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr);gap:18px}.card{background:linear-gradient(145deg,rgba(20,31,51,.96),rgba(14,23,39,.98));border:1px solid var(--line);padding:20px;border-radius:18px;box-shadow:0 12px 34px rgba(0,0,0,.2);margin-bottom:18px;min-width:0}.card h2{font-size:17px;margin:0 0 16px;letter-spacing:.1px}.card h3{font-size:15px;margin:18px 0 8px}.camera{width:100%;background:#030712;border:1px solid #28364d;border-radius:12px;display:block;min-height:80px;object-fit:contain}.signal{text-align:center;font-size:29px;font-weight:800;padding:18px;border-radius:13px;border:1px solid transparent;letter-spacing:1px}.green{background:#063b30;color:#6ee7b7;border-color:#087f5b}.red{background:#481a28;color:#fda4af;border-color:#9f1239}.yellow{background:#493513;color:#fde68a;border-color:#a16207}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{background:linear-gradient(145deg,#172741,#111d31);padding:14px;border:1px solid #263955;text-align:left;border-radius:12px;color:#a9bad3;font-size:12px}.stat strong{display:block;font-size:25px;color:#f1f5ff;margin-top:7px;font-weight:750;letter-spacing:-.5px}.directions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.direction{padding:14px 11px;border-radius:12px;background:#111c2e;border:1px solid #263650;text-align:center;color:#aebed5}.direction b{color:#e6eefc}.direction.active{background:#07382f;border:1px solid #10b981;color:#a7f3d0;box-shadow:inset 0 0 0 1px rgba(16,185,129,.12)}.bar{height:7px;background:#26344a;border-radius:10px;overflow:hidden;margin-top:10px}.bar span{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#22d3ee);width:0;border-radius:10px;transition:width .3s}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;margin-top:10px;font-weight:650;font-size:12px;color:#aebed5}input,select{width:100%;padding:11px;margin-top:6px;background:#0b1424;color:var(--text);border:1px solid #33445f;border-radius:9px;outline:none}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 2px #60a5fa22}button{margin-top:12px;padding:10px 14px;background:#2563eb;color:#fff;border:1px solid #3b82f6;border-radius:9px;cursor:pointer;font-weight:700;font-size:12px;transition:filter .2s,transform .2s}button:hover{filter:brightness(1.15);transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}.emergency{padding:13px;border-radius:10px;background:#073b31;border:1px solid #087f5b;color:#6ee7b7;font-weight:750;font-size:13px}.priority{background:#4a1726;border-color:#be123c;color:#fecdd3;animation:pulse 1.6s infinite}.candidate{background:#3b2d12;border-color:#a16207;color:#fde68a}.muted{color:var(--muted);font-size:12px;line-height:1.6}.error{background:#4a1726;color:#fecdd3;padding:12px;border:1px solid #be123c;border-radius:9px}.status-pill{background:#0b332d;border:1px solid #146c54;color:#6ee7b7;padding:9px 12px;border-radius:999px;font-size:12px;white-space:nowrap}.emergency-panel{border-color:#7f1d36}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.danger{background:#be123c;border-color:#e11d48}.secondary{background:#334155;border-color:#475569}.tag{display:inline-block;padding:6px 9px;border-radius:999px;background:#132541;border:1px solid #294469;color:#93c5fd;font-size:10px;font-weight:800;letter-spacing:.5px}.mode-switch{display:flex;gap:8px;flex-wrap:wrap}.mode-switch button{min-width:110px}.mode-switch .selected{background:#065f46;border-color:#10b981;color:#a7f3d0}.signal-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;color:#9fb0c9;font-size:12px}.chart-wrap{height:250px;position:relative}.chart-wrap canvas{width:100%;height:100%;display:block}.chart-legend{color:var(--muted);font-size:12px;margin-top:8px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.section-head h2{margin-bottom:12px}.pill-small{display:inline-block;padding:4px 8px;border-radius:99px;background:#202e43;color:#c6d5e9;font-size:11px}.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.form-grid>div{min-width:0}@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(244,63,94,.09)}}@media(max-width:1000px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:650px){header{position:static;align-items:flex-start;flex-direction:column}.container{width:92%;margin:16px auto}.card{padding:15px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.directions{grid-template-columns:repeat(2,minmax(0,1fr))}.row,.form-grid{grid-template-columns:1fr 1fr}.signal{font-size:24px}}
+
+/* Intelligent Traffic Control Room theme */
+:root{color-scheme:dark;--bg:#06101d;--line:#164766;--text:#e6f7ff;--muted:#8eb4c8;--blue:#38bdf8;--cyan:#22d3ee}
+html{background:#050d18;scroll-behavior:smooth}
+body{color:var(--text);background:radial-gradient(ellipse at 50% -12%,rgba(0,174,255,.18),transparent 42%),linear-gradient(rgba(21,78,112,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(21,78,112,.08) 1px,transparent 1px),#06101d;background-size:auto,34px 34px,34px 34px,auto}
+header{padding:18px max(2.5%,calc((100% - 1720px)/2));background:linear-gradient(90deg,rgba(4,17,32,.98),rgba(5,26,45,.96),rgba(4,17,32,.98));border-bottom:1px solid #12618a;box-shadow:0 8px 28px rgba(0,0,0,.24)}
+header h1{font-size:clamp(22px,2.2vw,30px);letter-spacing:1.5px;text-transform:uppercase}
+header h1 span{color:var(--cyan)!important;text-shadow:0 0 18px rgba(34,211,238,.4)}
+header .subtitle{color:#8ab8cd;letter-spacing:.35px}
+.container{width:96%;max-width:1720px;margin:18px auto 34px}
+.container>.grid{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(380px,1fr);gap:14px;align-items:stretch}
+.grid>div{display:contents}
+.card{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(8,29,48,.97),rgba(7,22,39,.98));border:1px solid #145174;border-radius:11px;padding:16px;box-shadow:0 10px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(75,209,255,.045)}
+.card:before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#0ea5e9,#22d3ee,transparent);opacity:.8}
+.card h2{font-size:13px;line-height:1.4;letter-spacing:1.35px;color:#79eaff;text-transform:uppercase;margin:0 0 13px}
+.card h3{color:#a9eaff;letter-spacing:.5px}
+.card .muted{color:#82a8bd}
+.camera{background:#020a13;border:1px solid #176087;border-radius:7px;box-shadow:inset 0 0 24px rgba(0,0,0,.35)}
+.camera-panel{grid-column:1;grid-row:1 / span 2;min-height:520px}
+.camera-panel #cameraVideo,.camera-panel #annotated{display:inline-block;width:calc(50% - 5px);height:270px;min-height:220px;object-fit:contain;vertical-align:top;margin-top:0!important}
+.camera-panel #captureCanvas{display:none}
+.camera-panel button{min-width:112px}
+.intersection-panel{grid-column:2;grid-row:1}
+.metrics-panel{grid-column:2;grid-row:2}
+.directions-panel{grid-column:2;grid-row:3}
+.current-signal-panel{grid-column:1;grid-row:3}
+.emergency-panel{grid-column:1;grid-row:4}
+.ml-panel{grid-column:2;grid-row:4}
+.operational-panel{grid-column:1;grid-row:5}
+.validation-panel{grid-column:2;grid-row:5}
+.confidence-panel{grid-column:1;grid-row:6}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat{background:linear-gradient(145deg,#0c2b45,#091e33);border:1px solid #174767;border-radius:8px;padding:11px 12px;color:#8fb8cc;font-size:11px;min-width:0}
+.stat strong{font-size:clamp(19px,2vw,25px);color:#e3f9ff;text-shadow:0 0 14px rgba(34,211,238,.14)}
+.directions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.direction{background:#091f34;border:1px solid #154866;border-radius:8px;padding:12px;color:#9dc6d8}
+.direction b{color:#d9f8ff;letter-spacing:1px}
+.direction.active{background:linear-gradient(135deg,#073c3d,#0a2a3c);border-color:#18c8d9;color:#a5fff1;box-shadow:0 0 18px rgba(34,211,238,.12)}
+.direction small{display:inline-block;margin-top:8px;color:#65e6f5;font-weight:800;letter-spacing:.7px}
+.bar{height:6px;background:#14364e;border-radius:20px}
+.bar span{background:linear-gradient(90deg,#0ea5e9,#22d3ee,#34d399)}
+.signal{border-radius:8px;padding:14px;font-size:25px;letter-spacing:1.4px}
+.green{background:#073b37;color:#70f5ce;border-color:#0d9488;box-shadow:0 0 22px rgba(16,185,129,.1)}
+.red{background:#431c2c;color:#ff9eae;border-color:#a62b4e}
+.yellow{background:#493711;color:#ffe28a;border-color:#b7791f}
+.status-pill,.live-indicator{background:#062c36;border:1px solid #087d8d;color:#74f0f5;padding:8px 12px;border-radius:5px;font-size:10px;font-weight:850;letter-spacing:1px}
+.live-indicator:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#34d399;margin-right:7px;box-shadow:0 0 10px #34d399;animation:pulse 1.5s infinite}
+.control-panel{padding:13px 16px;border-color:#175578}
+.control-panel h2{margin-bottom:4px}
+.control-panel .muted{margin:4px 0 8px}
+button{background:linear-gradient(135deg,#087cb8,#075b91);border-color:#168fc5;border-radius:6px;box-shadow:0 4px 14px rgba(0,132,190,.13)}
+button.secondary{background:#17344b;border-color:#28607c;color:#c6e9f6}
+button.danger{background:#a82444;border-color:#dd4161}
+input,select{background:#061726;border:1px solid #24516c;border-radius:6px;color:#e5f8ff}
+label{color:#9ac7d8}
+.pill-small,.tag{background:#092c45;border:1px solid #155679;color:#75dfff;border-radius:5px}
+.emergency{border-radius:7px;background:#073c35;border-color:#0b9a75;color:#80f5d1}
+.emergency.priority{background:#4b1728;border-color:#ef476f;color:#ffd0db}
+.emergency.candidate{background:#45300d;border-color:#bd8424;color:#ffe5a3}
+.emergency-panel{border-color:#7b3150}
+.chart-wrap{height:250px}
+.chart-legend{color:#7faec3}
+.junction-map{height:350px;position:relative;overflow:hidden;border:1px solid #155374;border-radius:8px;background:radial-gradient(circle at center,rgba(10,80,111,.22),transparent 48%),#071725}
+.junction-road{position:absolute;background:linear-gradient(180deg,#1a2d3c,#243746,#1a2d3c);z-index:1}
+.road-horizontal{height:112px;left:0;right:0;top:50%;transform:translateY(-50%);border-top:1px solid #38556a;border-bottom:1px solid #38556a}
+.road-vertical{width:112px;top:0;bottom:0;left:50%;transform:translateX(-50%);border-left:1px solid #38556a;border-right:1px solid #38556a}
+.road-divider{position:absolute;z-index:2;opacity:.78}
+.divider-horizontal{height:2px;left:0;right:0;top:50%;border-top:2px dashed #b0c8c5}
+.divider-vertical{width:2px;top:0;bottom:0;left:50%;border-left:2px dashed #b0c8c5}
+.junction-center{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:118px;height:112px;border:1px solid #1b94b5;border-radius:7px;background:linear-gradient(145deg,rgba(5,25,42,.97),rgba(7,48,66,.96));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 0 24px rgba(0,190,230,.16);text-align:center}
+.junction-center span{font-size:9px;letter-spacing:2px;color:#62cfe9}
+.junction-center b{font-size:13px;letter-spacing:1px;color:#e1faff}
+.junction-center small{font-size:8px;letter-spacing:1.5px;color:#4c9bb8}
+.approach{position:absolute;z-index:5;display:flex;align-items:center;gap:6px;min-width:112px;padding:6px 8px;border:1px solid #1a607d;border-radius:6px;background:rgba(5,22,37,.94);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.approach-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.approach-copy b{font-size:10px;letter-spacing:1.2px;color:#a9f2ff}
+.approach-copy small,.phase-text{font-size:8px;white-space:nowrap;color:#80aabd;letter-spacing:.5px}
+.approach.north{top:5%;left:50%;transform:translateX(-50%);flex-direction:column}
+.approach.south{bottom:5%;left:50%;transform:translateX(-50%);flex-direction:column-reverse}
+.approach.east{right:2%;top:50%;transform:translateY(-50%);flex-direction:column}
+.approach.west{left:2%;top:50%;transform:translateY(-50%);flex-direction:column}
+.signal-head{display:flex;gap:5px;align-items:center;padding:4px 6px;border:1px solid #264b60;background:#020a12;border-radius:20px}
+.lamp{display:block;width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.12);opacity:.25;box-shadow:inset 0 1px 3px rgba(0,0,0,.65)}
+.lamp.red{background:#ff435d!important}
+.lamp.yellow{background:#ffd34e!important}
+.lamp.green{background:#26e6a2!important}
+.lamp.active{opacity:1;box-shadow:0 0 10px currentColor,0 0 18px currentColor;border-color:rgba(255,255,255,.3)}
+.approach .phase-text{font-weight:850;color:#9be7f2}
+.junction-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;color:#8db4c7;font-size:9px;font-weight:800;letter-spacing:.6px}
+.legend-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.is-green{background:#26e6a2}.is-yellow{background:#ffd34e}.is-red{background:#ff435d}
+.current-signal-panel .signal-meta{border-top:1px solid #16415b;padding-top:10px}
+.history-panel .chart-wrap{height:230px}
+.manual-predict-panel .form-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@keyframes pulse{50%{opacity:.45;box-shadow:0 0 0 5px rgba(34,211,238,.08)}}
+@media(max-width:1120px){
+ .container>.grid{grid-template-columns:minmax(0,1fr)}
+ .grid .camera-panel,.grid .intersection-panel,.grid .metrics-panel,.grid .directions-panel,.grid .current-signal-panel,.grid .emergency-panel,.grid .ml-panel,.grid .operational-panel,.grid .validation-panel,.grid .confidence-panel{grid-column:1;grid-row:auto}
+ .camera-panel{min-height:0}
+}
+@media(max-width:650px){
+ header{position:relative;align-items:flex-start;flex-direction:column;padding:16px 4%}
+ .container{width:94%;margin:12px auto 24px}
+ .card{padding:13px;border-radius:9px}
+ .container>.grid{grid-template-columns:minmax(0,1fr);gap:11px}
+ .camera-panel #cameraVideo,.camera-panel #annotated{display:block;width:100%;height:220px;margin-top:8px!important}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .directions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .manual-predict-panel .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .junction-map{height:330px}
+ .approach{min-width:96px;padding:5px}
+ .approach.east{right:1%}.approach.west{left:1%}
+ .junction-center{width:92px;height:92px}
+ .junction-center b{font-size:11px}
+ .control-panel .row{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
 <header><div><h1>🚦 Smart Traffic <span style="color:#60a5fa">Control Center</span></h1><div class="subtitle">AI-powered intersection monitoring · YOLO vision · Adaptive signal management</div></div><div class="status-pill" id="systemStatus">● DASHBOARD READY</div></header>
 <div class="container"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"><span class="tag">LIVE MONITORING</span><span class="tag">4-DIRECTION CONTROL</span><span class="tag">EMERGENCY PRIORITY</span><span class="tag">TRAFFIC ANALYTICS</span></div>
 {% if state.error %}<div class="error">{{state.error}}</div>{% endif %}
-<div class="card"><div class="section-head"><h2>⚙️ Signal Control Mode</h2><span class="pill-small" id="modeBadge">AUTO MODE</span></div><p class="muted">Auto mode uses the adaptive traffic controller. Manual mode is for project demonstration only and does not control real road hardware.</p><div class="mode-switch"><button type="button" id="autoModeBtn" class="selected" onclick="setMode('Auto')">⚡ Auto Mode</button><button type="button" id="manualModeBtn" class="secondary" onclick="setMode('Manual')">✋ Manual Mode</button></div><div class="row"><div><label for="controlPin">Dashboard control PIN</label><input type="password" id="controlPin" autocomplete="off" placeholder="Paste private PIN from server output"></div><div><label>Control access</label><button type="button" onclick="unlockControls()">Unlock Controls</button></div></div><p id="controlPinStatus" class="muted">Control changes require the private PIN printed when the Flask server starts. It is not stored in GitHub.</p><div class="row"><div><label for="manualDirection">Manual green direction</label><select id="manualDirection"><option>North</option><option>South</option><option>East</option><option>West</option></select></div><div><label>Manual action</label><button type="button" id="applyManualBtn" onclick="applyManualDirection()" disabled>Set Green Direction</button></div></div><p id="modeStatus" class="muted">Adaptive mode is active.</p></div>
+<div class="card control-panel"><div class="section-head"><h2>⚙️ Signal Control Mode</h2><span class="pill-small" id="modeBadge">AUTO MODE</span></div><p class="muted">Auto mode uses the adaptive traffic controller. Manual mode is for project demonstration only and does not control real road hardware.</p><div class="mode-switch"><button type="button" id="autoModeBtn" class="selected" onclick="setMode('Auto')">⚡ Auto Mode</button><button type="button" id="manualModeBtn" class="secondary" onclick="setMode('Manual')">✋ Manual Mode</button></div><div class="row"><div><label for="controlPin">Dashboard control PIN</label><input type="password" id="controlPin" autocomplete="off" placeholder="Paste private PIN from server output"></div><div><label>Control access</label><button type="button" onclick="unlockControls()">Unlock Controls</button></div></div><p id="controlPinStatus" class="muted">Control changes require the private PIN printed when the Flask server starts. It is not stored in GitHub.</p><div class="row"><div><label for="manualDirection">Manual green direction</label><select id="manualDirection"><option>North</option><option>South</option><option>East</option><option>West</option></select></div><div><label>Manual action</label><button type="button" id="applyManualBtn" onclick="applyManualDirection()" disabled>Set Green Direction</button></div></div><p id="modeStatus" class="muted">Adaptive mode is active.</p></div>
 <div class="grid">
 <div>
-<div class="card"><h2>📷 Live Traffic Camera</h2>
+<div class="card camera-panel"><h2>LIVE ROAD CAMERA</h2>
 <video id="cameraVideo" class="camera" autoplay playsinline muted></video>
 <canvas id="captureCanvas" style="display:none"></canvas>
 <img id="annotated" class="camera" alt="AI processed traffic" style="margin-top:10px">
@@ -34,16 +150,31 @@
 <img id="serverCameraFeed" class="camera" alt="Configured server camera feed" style="margin-top:10px" src="/video_feed">
 <p class="muted">Counts from this camera are assigned to its selected road direction; this is not independent four-way sensing. Queue count uses a configurable normalized rectangle: set TRAFFIC_QUEUE_ROI=x1,y1,x2,y2 in the server environment. Speed is image motion in pixels/second, not calibrated km/h. A real four-road junction needs a separate calibrated camera/ROI for each approach.</p>
 </div>
-<div class="card"><h2>📊 Live Traffic Metrics</h2><div class="stats">
+<div class="card metrics-panel"><h2>REAL-TIME TRAFFIC DATA</h2><div class="stats">
 <div class="stat">Cars<strong id="cars">{{state.cars}}</strong></div><div class="stat">Bikes<strong id="bikes">{{state.bikes}}</strong></div><div class="stat">Buses<strong id="buses">{{state.buses}}</strong></div><div class="stat">Trucks<strong id="trucks">{{state.trucks}}</strong></div><div class="stat">Auto-rickshaws<strong id="auto_rickshaws">{{state.auto_rickshaws}}</strong></div>
 <div class="stat">Total Vehicles<strong id="traffic">{{state.traffic}}</strong></div><div class="stat">Pedestrians<strong id="pedestrians">{{state.pedestrians}}</strong></div><div class="stat">Image Motion (px/s)<strong id="speed">{{state.speed}}</strong></div><div class="stat">Density<strong id="density">{{state.density}}</strong></div><div class="stat">Queue ROI Estimate<strong id="queue_length">{{state.queue_length}}</strong></div><div class="stat">Estimated Stop Time (s)<strong id="avg_waiting_time">{{state.avg_waiting_time}}</strong></div>
 </div></div>
-<div class="card"><h2>🧭 Four-Direction Adaptive Control</h2><div class="directions" id="directions"></div><div class="signal-meta"><span>Active direction: <b id="active">{{state.active_direction}}</b></span><span>Green duration: <b id="green_time">{{state.green_time}}</b>s</span><span>Re-evaluation in: <b id="countdown">{{state.countdown}}</b>s</span></div></div>
+<div class="card directions-panel"><h2>DIRECTION-WISE LIVE MONITORING</h2><div class="directions" id="directions"></div><div class="signal-meta"><span>Active direction: <b id="active">{{state.active_direction}}</b></span><span>Green duration: <b id="green_time">{{state.green_time}}</b>s</span><span>Re-evaluation in: <b id="countdown">{{state.countdown}}</b>s</span></div></div>
 </div>
 <div>
-<div class="card"><h2>🚦 Current Signal</h2><div id="signal" class="signal green">🟢 {{state.signal}}</div><p id="message" style="text-align:center">{{state.signal_message}}</p><div class="signal-meta"><span>Mode: <b id="signalMode">{{state.mode}}</b></span><span>Re-evaluation: <b id="signalCountdown">{{state.countdown}}</b>s</span></div><p class="muted">Last update: <span id="updated">{{state.updated_at}}</span></p></div>
+<div class="card current-signal-panel"><h2>ACTIVE SIGNAL PHASE</h2><div id="signal" class="signal green">🟢 {{state.signal}}</div><p id="message" style="text-align:center">{{state.signal_message}}</p><div class="signal-meta"><span>Mode: <b id="signalMode">{{state.mode}}</b></span><span>Re-evaluation: <b id="signalCountdown">{{state.countdown}}</b>s</span></div><p class="muted">Last update: <span id="updated">{{state.updated_at}}</span></p></div>
+
+<div class="card intersection-panel">
+  <div class="section-head"><h2>LIVE FOUR-WAY INTERSECTION</h2><span class="live-indicator" id="junctionLiveStatus">WAITING FOR CAMERA DATA</span></div>
+  <div class="junction-map" role="img" aria-label="Live top-down four-way junction with North, East, South and West traffic signals">
+    <div class="junction-road road-horizontal"></div><div class="junction-road road-vertical"></div>
+    <div class="road-divider divider-horizontal"></div><div class="road-divider divider-vertical"></div>
+    <div class="junction-center"><span>SMART</span><b>JUNCTION</b><small>AI CONTROL</small></div>
+    <div class="approach north" id="approachNorth"><div class="approach-copy"><b>NORTH</b><small id="junctionCountNorth">0 VEHICLES</small></div><div class="signal-head" id="junctionSignalNorth"><i class="lamp red active"></i><i class="lamp yellow"></i><i class="lamp green"></i></div><small class="phase-text" id="junctionStatusNorth">RED · WAITING</small></div>
+    <div class="approach east" id="approachEast"><div class="approach-copy"><b>EAST</b><small id="junctionCountEast">0 VEHICLES</small></div><div class="signal-head" id="junctionSignalEast"><i class="lamp red active"></i><i class="lamp yellow"></i><i class="lamp green"></i></div><small class="phase-text" id="junctionStatusEast">RED · WAITING</small></div>
+    <div class="approach south" id="approachSouth"><div class="approach-copy"><b>SOUTH</b><small id="junctionCountSouth">0 VEHICLES</small></div><div class="signal-head" id="junctionSignalSouth"><i class="lamp red active"></i><i class="lamp yellow"></i><i class="lamp green"></i></div><small class="phase-text" id="junctionStatusSouth">RED · WAITING</small></div>
+    <div class="approach west" id="approachWest"><div class="approach-copy"><b>WEST</b><small id="junctionCountWest">0 VEHICLES</small></div><div class="signal-head" id="junctionSignalWest"><i class="lamp red active"></i><i class="lamp yellow"></i><i class="lamp green"></i></div><small class="phase-text" id="junctionStatusWest">RED · WAITING</small></div>
+  </div>
+  <div class="junction-legend"><span><i class="legend-dot is-green"></i> GREEN · GO</span><span><i class="legend-dot is-yellow"></i> YELLOW · CLEAR</span><span><i class="legend-dot is-red"></i> RED · STOP</span></div>
+  <p class="muted">Signal indicators follow the live Flask signal state. Vehicle counts are assigned to the configured camera approach; independent four-road counts require separate calibrated camera feeds.</p>
+</div>
 <div class="card emergency-panel"><h2>🚨 Automatic Emergency Detection</h2><div id="emergency" class="emergency">🟢 Monitoring for Ambulance / Fire Truck</div><p><b>Detection:</b> <span id="emergencyType">None</span></p><p><b>Direction:</b> <span id="emergencyDirection">—</span> &nbsp; <b>Model Confidence:</b> <span id="emergencyConfidence">0%</span></p><p class="muted" id="emergencyStatus">No ambulance or fire-truck candidate in the current frame.</p><p class="muted">Candidate confidence is the AI model score, not verified accuracy. GREEN priority activates only after repeated-frame confirmation. Police, buses and ordinary trucks do not trigger emergency priority.</p><button class="secondary" onclick="clearEmergency()">Clear / Test Reset</button></div>
-<div class="card"><h2>🤖 ML Model Evaluation</h2>
+<div class="card ml-panel"><h2>🤖 ML MODEL EVALUATION</h2>
 <div class="stats">
 <div class="stat">Traffic Priority ML Model Agreement<strong id="policyModelAgreement">{% if state.policy_model_agreement is not none %}{{state.policy_model_agreement}}%{% else %}Unavailable{% endif %}</strong></div>
 <div class="stat">Held-Out Policy Samples<strong id="policyModelSamples">{{state.policy_model_samples}}</strong></div>
@@ -56,7 +187,7 @@
 <p class="muted" id="signalModelNote">Only an active model trained and evaluated with the same leakage-safe chronological split is shown as validated. Candidate and majority-baseline scores use the same final 20% holdout; a candidate is not promoted unless it beats the baseline and the model-comparison gate.</p>
 <p class="muted">Live signal decisions continue to use the adaptive controller. See <a href="https://github.com/vivekkumarray497-lgtm/SmartTrafficLightML/blob/main/reports/traffic_policy_evaluation.json" target="_blank" rel="noopener">traffic-priority evaluation report</a> for the class metrics and limitations.</p>
 </div>
-<div class="card"><h2>📈 Overall Traffic System Validation</h2>
+<div class="card operational-panel"><h2>📈 OVERALL SYSTEM VALIDATION</h2>
 <div class="stats">
 <div class="stat">End-to-End Exact Match<strong id="operationalAccuracy">{% if state.operational_evaluation.accuracy is not none %}{{state.operational_evaluation.accuracy}}%{% else %}Not yet tested{% endif %}</strong></div>
 <div class="stat">Human-Verified Frames<strong id="operationalSamples">{{state.operational_evaluation.total_samples}} / {{state.operational_evaluation.minimum_samples}}</strong></div>
@@ -85,7 +216,7 @@
 <p class="muted" id="emergencyClassMetrics">Per-class precision and recall will appear as labelled examples are collected.</p>
 <p class="muted">The 50-frame unlock is a preliminary screening gate, not proof of deployment readiness. The 95% confidence interval shows sampling uncertainty; results may differ on other cameras, roads, weather and lighting. Unique frames and five-second spacing do not guarantee diverse test scenes.</p>
 </div>
-<div class="card"><h2>🧾 Validate This Camera Result</h2>
+<div class="card validation-panel"><h2>🧾 HUMAN-VERIFIED CAMERA VALIDATION</h2>
 <p class="muted">Independently inspect the processed camera frame. Select what a human reviewer considers correct, not what the AI displays. Each unique captured frame can be submitted only once; the saved prediction is tied to that exact frame.</p>
 <p class="muted">A vehicle detection updates the live counters automatically, but it does not increase Verified Frames. To measure accuracy, compare all four AI outputs with the real scene and click Save Human-Verified Sample. Never copy the AI prediction into the actual-answer fields without checking it.</p>
 <p class="muted">Each saved review also stores the matching camera-frame features and human-checked signal phase in a separate local dataset for camera-specific training. The original 2,000-row historical dataset is not changed. Only submit a label after independently checking the real signal phase.</p>
@@ -98,15 +229,15 @@
 <button type="button" id="saveValidationSampleBtn" onclick="saveValidationSample()">Save Human-Verified Sample</button>
 <p class="muted" id="validationSaveStatus">Start the camera in Auto mode before saving a validation sample. New validation samples must be at least 5 seconds apart.</p>
 </div>
-<div class="card"><h2>📊 Live Vehicle Detection Confidence</h2>
+<div class="card confidence-panel"><h2>📊 LIVE DETECTION CONFIDENCE</h2>
 <div class="stats"><div class="stat">Current Camera Result<strong id="liveConfidence">{% if state.live_confidence is not none %}{{state.live_confidence}}%{% else %}Waiting for detections{% endif %}</strong></div>
 <div class="stat">Objects Evaluated<strong id="liveConfidenceSamples">{{state.live_confidence_samples}}</strong></div></div>
 <p class="muted">Updates with live camera frames. This is the average YOLO model score for detected cars, two-wheelers, buses, trucks and auto-rickshaws; pedestrian and emergency scores are shown separately. It is a confidence score, not accuracy. Vehicle accuracy must be measured against manually labelled video frames.</p></div>
 </div></div>
-<div class="card"><h2>🧪 Manual ML Prediction</h2><form action="{{url_for('predict')}}" method="post">
+<div class="card manual-predict-panel"><h2>🧪 MANUAL ML PREDICTION</h2><form action="{{url_for('predict')}}" method="post">
 <div class="row"><div><label>Location ID</label><input type="number" name="location_id" value="1" required></div><div><label>Traffic Volume</label><input type="number" step="0.01" name="traffic_volume" value="10" required></div><div><label>Average Vehicle Speed</label><input type="number" step="0.01" name="avg_vehicle_speed" value="30" required></div><div><label>Cars</label><input type="number" name="vehicle_count_cars" value="5" required></div><div><label>Trucks</label><input type="number" name="vehicle_count_trucks" value="1" required></div><div><label>Bikes</label><input type="number" name="vehicle_count_bikes" value="2" required></div><div><label>Weather</label><select name="weather_condition"><option>Sunny</option><option>Cloudy</option><option>Rainy</option><option>Foggy</option><option>Windy</option></select></div><div><label>Temperature</label><input type="number" step="0.01" name="temperature" value="25" required></div><div><label>Humidity</label><input type="number" step="0.01" name="humidity" value="60" required></div><div><label>Accident</label><select name="accident_reported"><option value="0">No</option><option value="1">Yes</option></select></div><div><label>Hour</label><input type="number" name="hour" value="12" min="0" max="23" required></div><div><label>Minute</label><input type="number" name="minute" value="0" min="0" max="59" required></div><div><label>Day</label><input type="number" name="day" value="1" min="1" max="31" required></div><div><label>Month</label><input type="number" name="month" value="1" min="1" max="12" required></div><div><label>Emergency</label><select name="emergency_detected"><option value="0">No</option><option value="1">Yes</option></select></div></div><button type="submit">🚦 Predict Signal</button></form></div>
 </div>
-<div class="card"><div class="section-head"><h2>📈 Traffic History</h2><span class="pill-small">LAST 40 RECORDS</span></div><div class="chart-wrap"><canvas id="trafficChart" width="1000" height="300" aria-label="Traffic count history chart"></canvas></div><div class="chart-legend" id="chartSummary">Waiting for recorded traffic history…</div><p class="muted">Chart is drawn from the app’s CSV history endpoint. It will populate as frames are processed.</p></div>
+<div class="card history-panel"><div class="section-head"><h2>📈 TRAFFIC HISTORY</h2><span class="pill-small">LAST 40 RECORDS</span></div><div class="chart-wrap"><canvas id="trafficChart" width="1000" height="300" aria-label="Traffic count history chart"></canvas></div><div class="chart-legend" id="chartSummary">Waiting for recorded traffic history…</div><p class="muted">Chart is drawn from the app’s CSV history endpoint. It will populate as frames are processed.</p></div>
 <script>
 let emergency = false;
 let cameraStream = null;
@@ -325,6 +456,35 @@ function renderLiveCameraActivity(state) {
   }
 }
 
+
+function updateJunction(s) {
+  const directions = ['North', 'East', 'South', 'West'];
+  const counts = s.directions || {};
+  const activeDirection = String(s.active_direction || '');
+  const overallPhase = String(s.signal || 'Red');
+  directions.forEach(direction => {
+    const isActive = direction === activeDirection;
+    let phase = isActive ? overallPhase : 'Red';
+    if (overallPhase === 'All Red') phase = 'All Red';
+    const phaseKey = phase === 'All Red' ? 'red' : phase.toLowerCase();
+    const head = document.getElementById('junctionSignal' + direction);
+    if (head) head.querySelectorAll('.lamp').forEach(lamp => {
+      lamp.classList.toggle('active', lamp.classList.contains(phaseKey));
+    });
+    const count = document.getElementById('junctionCount' + direction);
+    if (count) count.textContent = Number(counts[direction] || 0).toLocaleString() + ' VEHICLES';
+    const status = document.getElementById('junctionStatus' + direction);
+    if (status) status.textContent = phase.toUpperCase() +
+      (isActive ? ' · ' + Number(s.countdown || 0) + 's LEFT' : ' · WAITING');
+    const approach = document.getElementById('approach' + direction);
+    if (approach) approach.classList.toggle('is-active', isActive && overallPhase === 'Green');
+  });
+  const live = document.getElementById('junctionLiveStatus');
+  if (live) live.textContent = s.updated_at && !['Not started', 'Camera stopped'].includes(s.updated_at)
+    ? 'LIVE SIGNAL DATA · ' + (s.mode || 'AUTO').toUpperCase()
+    : 'WAITING FOR CAMERA DATA';
+}
+
 function render(s) {
   latestSceneId = String(s.frame_id || '');
   ['cars','bikes','buses','trucks','auto_rickshaws','traffic','pedestrians','speed','density','queue_length','avg_waiting_time','active','green_time','countdown','updated','ml','mode']
@@ -407,6 +567,7 @@ function render(s) {
       (d === s.active_direction ? '<small>' + (s.signal === 'Yellow' ? 'YELLOW' : s.signal === 'All Red' ? 'ALL RED' : 'GREEN') + '</small>' : '<small>RED</small>');
     box.appendChild(div);
   }
+  updateJunction(s);
 }
 
 async function refresh() {
