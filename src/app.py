@@ -679,8 +679,8 @@ def generate_frames():
         if uploaded_video_active:
             if uploaded_video_frame:
                 yield (
-                    b"--frame\\r\\nContent-Type: image/jpeg\\r\\n\\r\\n"
-                    + uploaded_video_frame + b"\\r\\n"
+                    b"--frame\r\nContent-Type: image/jpeg\r\n\r\n"
+                    + uploaded_video_frame + b"\r\n"
                 )
             time.sleep(0.08)
             continue
