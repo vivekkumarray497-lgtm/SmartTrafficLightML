@@ -558,7 +558,8 @@ def detect_frame(frame, camera_direction=None):
     with frame_lock:
         metrics, annotated = vision.process(frame)
         latest_frame_camera_direction = (
-            camera_direction if camera_direction in DIRECTIONS
+            camera_direction
+            if camera_direction in DIRECTIONS or camera_direction == "Intersection"
             else active_camera_direction
         )
         if camera_direction in DIRECTIONS:
@@ -1038,8 +1039,8 @@ def api_frame():
             raise ValueError("Invalid JPEG frame")
 
         requested_direction = str(payload.get("direction", active_camera_direction)).title()
-        if requested_direction not in DIRECTIONS:
-            return jsonify({"error": "Direction must be North, South, East, or West."}), 400
+        if requested_direction not in DIRECTIONS and requested_direction != "Intersection":
+            return jsonify({"error": "Direction must be North, South, East, West, or Intersection."}), 400
         last_browser_frame_at = time.time()
         browser_camera_active = True
         camera_loss_latched = False
@@ -1089,8 +1090,8 @@ def api_camera_select():
     if not any(str(entry.get("id")) == requested_id for entry in CAMERAS):
         return jsonify({"error": "Camera ID is not defined in camera_config.py."}), 400
     requested_direction = str(payload.get("direction", "")).title()
-    if requested_direction and requested_direction not in DIRECTIONS:
-        return jsonify({"error": "Direction must be North, South, East, or West."}), 400
+    if requested_direction and requested_direction not in DIRECTIONS and requested_direction != "Intersection":
+        return jsonify({"error": "Direction must be North, South, East, West, or Intersection."}), 400
     with camera_lock:
         active_camera_id = requested_id
         selected_entry = next(item for item in CAMERAS if str(item.get("id")) == requested_id)
