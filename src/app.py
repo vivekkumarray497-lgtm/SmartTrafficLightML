@@ -15,6 +15,7 @@ import uuid
 from collections import OrderedDict
 from datetime import datetime
 from ultralytics import YOLO
+from werkzeug.utils import secure_filename
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE_DIR = os.path.join(BASE_DIR, "templates")
@@ -31,13 +32,19 @@ POLICY_REPORT_PATH = os.path.join(BASE_DIR, "reports", "traffic_policy_evaluatio
 OPERATIONAL_VALIDATION_PATH = os.path.join(BASE_DIR, "data", "operational_validation.csv")
 OPERATIONAL_REPORT_PATH = os.path.join(BASE_DIR, "reports", "operational_evaluation.json")
 VERIFIED_SIGNAL_TRAINING_PATH = os.path.join(BASE_DIR, "data", "verified_signal_training.csv")
+VIDEO_UPLOAD_DIR = os.path.join(BASE_DIR, "data", "uploaded_videos")
+ALLOWED_VIDEO_EXTENSIONS = {".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v"}
+try:
+    MAX_VIDEO_UPLOAD_MB = max(10, min(500, int(os.environ.get("TRAFFIC_MAX_UPLOAD_MB", "90"))))
+except ValueError:
+    MAX_VIDEO_UPLOAD_MB = 90
 
 app = Flask(__name__, template_folder=TEMPLATE_DIR)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = os.environ.get("COOKIE_SECURE", "0").strip().lower() in {"1", "true", "yes"}
-app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = MAX_VIDEO_UPLOAD_MB * 1024 * 1024
 
 CONTROL_API_TOKEN = os.environ.get("TRAFFIC_CONTROL_TOKEN", "").strip()
 if not CONTROL_API_TOKEN:
@@ -57,6 +64,8 @@ CONTROLLED_POST_PATHS = {
     "/api/control",
     "/api/frame",
     "/api/validation/sample",
+    "/api/video/upload",
+    "/api/video/stop",
 }
 
 @app.context_processor
@@ -164,6 +173,17 @@ ALL_RED_DURATION = 1
 camera_lock = threading.Lock()
 state_lock = threading.Lock()
 frame_lock = threading.Lock()
+video_analysis_lock = threading.Lock()
+video_analysis_status = {
+    "job_id": "", "state": "idle", "filename": "", "direction": "Intersection",
+    "progress": 0.0, "processed_frames": 0, "total_frames": 0,
+    "sampled_fps": 0.0, "message": "Upload a traffic video to begin analysis.",
+    "started_at": "", "updated_at": "",
+}
+video_analysis_thread = None
+video_analysis_stop_event = threading.Event()
+video_source_active = False
+video_latest_jpeg = None
 
 weather_mapping = {"Sunny": 0, "Cloudy": 1, "Rainy": 2, "Foggy": 3, "Windy": 4}
 signal_mapping = {0: "Red", 1: "Yellow", 2: "Green"}
@@ -650,6 +670,21 @@ def reset_state():
 def generate_frames():
     global camera_loss_latched, consecutive_inference_errors, browser_camera_active
     while True:
+        # Uploaded-video analysis owns the preview stream while it is processing.
+        # When processing completes, keep showing its final annotated frame until
+        # the user clicks Stop / Reset instead of switching to another camera.
+        with video_analysis_lock:
+            uploaded_video_active = video_source_active
+            uploaded_video_frame = video_latest_jpeg
+        if uploaded_video_active:
+            if uploaded_video_frame:
+                yield (
+                    b"--frame\\r\\nContent-Type: image/jpeg\\r\\n\\r\\n"
+                    + uploaded_video_frame + b"\\r\\n"
+                )
+            time.sleep(0.08)
+            continue
+
         if browser_camera_active:
             browser_recent = time.time() - last_browser_frame_at <= 3.0
             if browser_recent:
@@ -787,12 +822,295 @@ def api_dashboard():
         "queue_roi_count": int(state.get("queue_length", 0) or 0),
         "density": state.get("density", "NO TRAFFIC"),
     }
+    state["video_analysis"] = video_status_snapshot()
     return jsonify(state)
 
 
 @app.route("/api/state")
 def api_state():
     return jsonify(current_state())
+
+def video_status_snapshot():
+    with video_analysis_lock:
+        return dict(video_analysis_status)
+
+
+def _update_video_status(job_id, **updates):
+    with video_analysis_lock:
+        if video_analysis_status.get("job_id") != job_id:
+            return
+        video_analysis_status.update(updates)
+        video_analysis_status["updated_at"] = datetime.now().strftime("%H:%M:%S")
+
+
+def _process_uploaded_traffic_video(video_path, original_name, direction, job_id, stop_event):
+    """Run the existing YOLO + tracking + emergency pipeline over sampled video frames."""
+    global video_source_active, video_latest_jpeg
+
+    capture = None
+    frame_index = 0
+    processed_frames = 0
+    total_frames = 0
+    sampled_fps = 0.0
+    outcome = "completed"
+    message = "Video analysis completed."
+
+    try:
+        capture = cv2.VideoCapture(video_path)
+        if capture is None or not capture.isOpened():
+            raise ValueError(
+                "OpenCV could not read this video. Try MP4 (H.264) or AVI format."
+            )
+
+        source_fps = float(capture.get(cv2.CAP_PROP_FPS) or 0)
+        if not np.isfinite(source_fps) or source_fps <= 0 or source_fps > 240:
+            source_fps = 25.0
+        total_frames = max(0, int(capture.get(cv2.CAP_PROP_FRAME_COUNT) or 0))
+
+        # Sample up to about five frames per source second to keep Colab GPU/CPU
+        # usage manageable while preserving ByteTrack continuity.
+        frame_stride = max(1, int(round(source_fps / 5.0)))
+        sampled_fps = round(source_fps / frame_stride, 2)
+
+        _update_video_status(
+            job_id,
+            state="processing",
+            total_frames=total_frames,
+            sampled_fps=sampled_fps,
+            message="YOLO video analysis is running. Traffic data updates from sampled frames.",
+        )
+
+        while not stop_event.is_set():
+            success, frame = capture.read()
+            if not success:
+                break
+            frame_index += 1
+
+            if frame_index != 1 and frame_index % frame_stride != 0:
+                continue
+            if stop_event.is_set():
+                break
+
+            annotated = detect_frame(frame, camera_direction=direction)
+            state = current_state()
+            cv2.putText(
+                annotated,
+                f"VIDEO ANALYSIS | {direction.upper()} | FRAME {frame_index}",
+                (14, max(28, annotated.shape[0] - 42)),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.62, (255, 255, 255), 2,
+            )
+            cv2.putText(
+                annotated,
+                f"VEHICLES {state.get('traffic', 0)} | PEOPLE {state.get('pedestrians', 0)} | {state.get('density', 'NO TRAFFIC')}",
+                (14, max(54, annotated.shape[0] - 14)),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 255), 2,
+            )
+
+            ok, buffer = cv2.imencode(
+                ".jpg", annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 82]
+            )
+            if not ok:
+                raise RuntimeError("Could not encode the analyzed video frame.")
+
+            processed_frames += 1
+            with video_analysis_lock:
+                if video_analysis_status.get("job_id") == job_id:
+                    video_latest_jpeg = buffer.tobytes()
+                    progress = (
+                        round(min(100.0, frame_index / total_frames * 100.0), 1)
+                        if total_frames > 0 else 0.0
+                    )
+                    video_analysis_status.update({
+                        "state": "processing",
+                        "progress": progress,
+                        "processed_frames": processed_frames,
+                        "total_frames": total_frames,
+                        "updated_at": datetime.now().strftime("%H:%M:%S"),
+                    })
+
+        if stop_event.is_set():
+            outcome = "stopped"
+            message = "Video analysis stopped by the user."
+        elif processed_frames == 0:
+            outcome = "error"
+            message = "No readable frames were found in this video."
+        else:
+            message = (
+                f"Analysis complete. YOLO processed {processed_frames} sampled frames "
+                f"from {frame_index} decoded frames."
+            )
+
+    except Exception as exc:
+        outcome = "error"
+        message = f"Video analysis failed: {str(exc)[:220]}"
+        app.logger.exception("Uploaded traffic video analysis failed")
+    finally:
+        if capture is not None:
+            capture.release()
+        try:
+            if os.path.isfile(video_path):
+                os.remove(video_path)
+        except OSError:
+            app.logger.warning("Could not remove temporary uploaded video: %s", video_path)
+
+        with video_analysis_lock:
+            if video_analysis_status.get("job_id") == job_id:
+                video_analysis_status.update({
+                    "state": outcome,
+                    "progress": 100.0 if outcome == "completed" else video_analysis_status.get("progress", 0.0),
+                    "processed_frames": processed_frames,
+                    "total_frames": total_frames,
+                    "sampled_fps": sampled_fps,
+                    "message": message,
+                    "updated_at": datetime.now().strftime("%H:%M:%S"),
+                })
+            if outcome in {"stopped", "error"}:
+                video_source_active = False
+                video_latest_jpeg = None
+
+        if outcome == "stopped":
+            reset_state()
+
+
+@app.route("/api/video/status")
+def api_video_status():
+    return jsonify({"video_analysis": video_status_snapshot()})
+
+
+@app.route("/api/video/upload", methods=["POST"])
+def api_video_upload():
+    global video_analysis_thread, video_analysis_stop_event
+    global video_source_active, video_latest_jpeg
+
+    uploaded = request.files.get("video")
+    if uploaded is None or not uploaded.filename:
+        return jsonify({"error": "Choose a traffic video before starting analysis."}), 400
+
+    safe_name = secure_filename(uploaded.filename)
+    extension = os.path.splitext(safe_name)[1].lower()
+    if extension not in ALLOWED_VIDEO_EXTENSIONS:
+        return jsonify({
+            "error": "Unsupported video format. Use MP4, MOV, AVI, MKV, WEBM or M4V."
+        }), 400
+
+    direction = str(request.form.get("direction", "Intersection")).strip().title()
+    if direction not in DIRECTIONS and direction != "Intersection":
+        return jsonify({
+            "error": "Direction must be North, South, East, West, or Intersection."
+        }), 400
+
+    if browser_camera_active and time.time() - last_browser_frame_at <= 3.0:
+        return jsonify({
+            "error": "Stop the browser live camera before uploading a video."
+        }), 409
+
+    if video_analysis_thread is not None and video_analysis_thread.is_alive():
+        return jsonify({"error": "A video analysis is already running. Stop it before uploading another video."}), 409
+
+    os.makedirs(VIDEO_UPLOAD_DIR, exist_ok=True)
+    job_id = uuid.uuid4().hex
+    original_name = safe_name[:120] or "traffic_video" + extension
+    video_path = os.path.join(VIDEO_UPLOAD_DIR, f"{job_id}_{original_name}")
+
+    try:
+        uploaded.save(video_path)
+        file_size = os.path.getsize(video_path)
+        if file_size <= 0:
+            os.remove(video_path)
+            return jsonify({"error": "The uploaded video file is empty."}), 400
+        if file_size > app.config["MAX_CONTENT_LENGTH"]:
+            os.remove(video_path)
+            return jsonify({
+                "error": f"Video exceeds the {MAX_VIDEO_UPLOAD_MB} MB upload limit."
+            }), 413
+    except OSError as exc:
+        try:
+            if os.path.exists(video_path):
+                os.remove(video_path)
+        except OSError:
+            pass
+        return jsonify({"error": f"Could not save the uploaded video: {str(exc)[:140]}"}), 500
+
+    # Reset tracker/history for a clean, independent video-analysis session.
+    reset_state()
+    vision.reset_tracking()
+    stop_event = threading.Event()
+    video_analysis_stop_event = stop_event
+
+    with video_analysis_lock:
+        video_source_active = True
+        video_latest_jpeg = None
+        video_analysis_status.clear()
+        video_analysis_status.update({
+            "job_id": job_id,
+            "state": "queued",
+            "filename": original_name,
+            "direction": direction,
+            "progress": 0.0,
+            "processed_frames": 0,
+            "total_frames": 0,
+            "sampled_fps": 0.0,
+            "message": "Video uploaded to Colab. Preparing YOLO analysis...",
+            "started_at": datetime.now().strftime("%H:%M:%S"),
+            "updated_at": datetime.now().strftime("%H:%M:%S"),
+        })
+
+    video_analysis_thread = threading.Thread(
+        target=_process_uploaded_traffic_video,
+        args=(video_path, original_name, direction, job_id, stop_event),
+        name="uploaded-traffic-video-analysis",
+        daemon=True,
+    )
+    video_analysis_thread.start()
+
+    return jsonify({
+        "message": "Video uploaded successfully. AI traffic analysis has started.",
+        "job_id": job_id,
+        "filename": original_name,
+        "direction": direction,
+        "max_upload_mb": MAX_VIDEO_UPLOAD_MB,
+    }), 202
+
+
+@app.route("/api/video/stop", methods=["POST"])
+def api_video_stop():
+    global video_source_active, video_latest_jpeg
+
+    stop_event = video_analysis_stop_event
+    thread_running = (
+        video_analysis_thread is not None and video_analysis_thread.is_alive()
+    )
+    if thread_running:
+        stop_event.set()
+        with video_analysis_lock:
+            video_analysis_status["state"] = "stopping"
+            video_analysis_status["message"] = "Stopping video analysis..."
+        return jsonify({
+            "message": "Stop requested. The current frame will finish safely."
+        }), 202
+
+    with video_analysis_lock:
+        video_source_active = False
+        video_latest_jpeg = None
+        video_analysis_status.update({
+            "state": "stopped",
+            "progress": 0.0,
+            "processed_frames": 0,
+            "total_frames": 0,
+            "message": "Video session stopped. Upload another video to analyze again.",
+            "updated_at": datetime.now().strftime("%H:%M:%S"),
+        })
+    reset_state()
+    return jsonify({"message": "Video session stopped and traffic counters reset."})
+
+
+@app.errorhandler(413)
+def handle_upload_too_large(error):
+    return jsonify({
+        "error": f"Upload too large. The current server limit is {MAX_VIDEO_UPLOAD_MB} MB. "
+                 "Compress or trim the video and try again."
+    }), 413
+
 
 @app.route("/api/validation/sample", methods=["POST"])
 def api_validation_sample():
