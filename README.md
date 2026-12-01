@@ -17,6 +17,7 @@ A Flask-based smart traffic management application that combines computer vision
 - A legacy 14-feature Red/Yellow/Green signal-state classifier plus a separate traffic-priority ML model
 - Modern dark, responsive dashboard with live vehicle statistics and density
 - Four-direction signal status, adaptive green duration, and countdown-to-re-evaluation
+- Reference-style traffic analytics dashboard with a live four-way junction map, vehicle-category counters, traffic-history chart, and camera-based motion/stop-time meters
 - Auto/Manual demonstration mode with manual direction selection
 - Ambulance and fire-truck emergency alerts (police excluded from emergency priority)
 - Configurable browser/server cameras with editable North/South/East/West direction
@@ -103,6 +104,7 @@ Use `0`, `1`, etc. for USB camera indices, a reachable RTSP/HTTP stream URL for 
 | `/` | Main dashboard |
 | `/api/frame` | Process a browser-camera frame |
 | `/api/state` | Read current traffic and signal state |
+| `/api/dashboard` | Read live vehicle breakdown, camera approach, per-direction signal phases, and traffic-flow metrics |
 | `/api/health` | Check server/model health |
 | `/api/history` | Read recent traffic history for dashboard chart |
 | `/api/mode` | Switch between Auto and Manual demonstration modes |
