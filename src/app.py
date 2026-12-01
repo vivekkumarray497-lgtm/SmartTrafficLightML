@@ -147,6 +147,7 @@ consecutive_inference_errors = 0
 active_camera_id = ACTIVE_CAMERA_ID
 _initial_camera = next((item for item in CAMERAS if str(item.get("id")) == str(ACTIVE_CAMERA_ID)), None)
 active_camera_direction = (_initial_camera or {}).get("direction", "North")
+latest_frame_camera_direction = active_camera_direction
 control_mode = "Auto"
 manual_direction = "North"
 signal_started_at = time.time()
@@ -553,9 +554,13 @@ def update_state(metrics):
     analytics.append(metrics, active, signal)
 
 def detect_frame(frame, camera_direction=None):
-    global frame_sequence
+    global frame_sequence, latest_frame_camera_direction
     with frame_lock:
         metrics, annotated = vision.process(frame)
+        latest_frame_camera_direction = (
+            camera_direction if camera_direction in DIRECTIONS
+            else active_camera_direction
+        )
         if camera_direction in DIRECTIONS:
             metrics["directions"] = {
                 direction: metrics["total_vehicles"] if direction == camera_direction else 0
@@ -765,7 +770,7 @@ def api_dashboard():
 
     state["approaches"] = approaches
     state["camera_id"] = active_camera_id or ""
-    state["camera_direction"] = active_camera_direction or ""
+    state["camera_direction"] = latest_frame_camera_direction or active_camera_direction or ""
     state["vehicle_breakdown"] = {
         "cars": int(state.get("cars", 0) or 0),
         "bikes": int(state.get("bikes", 0) or 0),
