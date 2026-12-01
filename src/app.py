@@ -1104,14 +1104,6 @@ def api_video_stop():
     return jsonify({"message": "Video session stopped and traffic counters reset."})
 
 
-@app.errorhandler(413)
-def handle_upload_too_large(error):
-    return jsonify({
-        "error": f"Upload too large. The current server limit is {MAX_VIDEO_UPLOAD_MB} MB. "
-                 "Compress or trim the video and try again."
-    }), 413
-
-
 @app.route("/api/validation/sample", methods=["POST"])
 def api_validation_sample():
     payload = request.get_json(silent=True) or {}
@@ -1525,7 +1517,13 @@ def predict():
 
 @app.errorhandler(413)
 def request_too_large(_error):
-    return jsonify({"error": "Camera frame is too large. Please use a lower camera resolution."}), 413
+    return jsonify({
+        "error": (
+            f"Request is too large. Uploaded traffic videos are limited to "
+            f"{MAX_VIDEO_UPLOAD_MB} MB. Compress or trim the video and retry; "
+            "for live-camera frames, reduce the camera resolution."
+        )
+    }), 413
 
 if __name__ == "__main__":
     print("Smart Traffic Light ML Started")
