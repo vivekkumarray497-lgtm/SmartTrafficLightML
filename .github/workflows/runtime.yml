@@ -53,6 +53,9 @@ jobs:
           assert 'width: {ideal: 1280}' in page_html
           assert 'canvas.width = Math.min(1280, sourceWidth)' in page_html
           assert 'human-verified accuracy samples' in page_html
+          assert 'id="trafficVideoFile"' in page_html
+          assert 'Analyze Uploaded Video' in page_html
+          assert 'Stop / Reset Video' in page_html
           with client.session_transaction() as session:
               csrf_token = session["csrf_token"]
           csrf_headers = {"X-CSRF-Token": csrf_token}
@@ -98,6 +101,32 @@ jobs:
               "/api/validation/sample", json={}, headers=csrf_headers
           )
           assert validation_control_rejected.status_code == 403, validation_control_rejected.data.decode()
+          video_upload_control_rejected = client.post(
+              "/api/video/upload", headers=csrf_headers
+          )
+          assert video_upload_control_rejected.status_code == 403, video_upload_control_rejected.data.decode()
+          video_stop_control_rejected = client.post(
+              "/api/video/stop", headers=csrf_headers
+          )
+          assert video_stop_control_rejected.status_code == 403, video_stop_control_rejected.data.decode()
+
+          video_status = client.get("/api/video/status")
+          assert video_status.status_code == 200, video_status.data.decode()
+          assert video_status.get_json()["video_analysis"]["state"] == "idle"
+          dashboard = client.get("/api/dashboard")
+          assert dashboard.status_code == 200, dashboard.data.decode()
+          dashboard_data = dashboard.get_json()
+          assert "video_analysis" in dashboard_data
+          assert set(["North", "South", "East", "West"]) == set(dashboard_data["approaches"])
+
+          # Unsupported extensions are rejected before any video processor is started.
+          bad_video = client.post(
+              "/api/video/upload",
+              data={"video": (io.BytesIO(b"not a video"), "notes.txt")},
+              headers=control_headers,
+              content_type="multipart/form-data",
+          )
+          assert bad_video.status_code == 400, bad_video.data.decode()
 
           health = client.get("/api/health")
           assert health.status_code == 200, health.data.decode()
