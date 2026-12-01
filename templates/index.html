@@ -217,10 +217,13 @@ label{color:#9ac7d8}
 }
 
 .supplementary-grid .control-panel{grid-column:1 / -1}
+
+.build-tag{display:inline-block;margin-left:8px;padding:4px 7px;border:1px solid #1485a5;border-radius:4px;color:#76eaff;font-size:9px;font-weight:850;letter-spacing:1px;vertical-align:middle;background:rgba(5,73,96,.28)}
+@media(max-width:650px){.build-tag{margin:7px 0 0;display:table}}
 </style>
 </head>
 <body>
-<header><div><h1>🚦 Smart Traffic <span style="color:#60a5fa">Control Center</span></h1><div class="subtitle">AI-powered intersection monitoring · YOLO vision · Adaptive signal management</div></div><div class="status-pill" id="systemStatus">● DASHBOARD READY</div></header>
+<header><div><h1>🚦 Smart Traffic <span style="color:#60a5fa">Control Center</span></h1><div class="subtitle">AI-powered intersection monitoring · YOLO vision · Adaptive signal management <span class="build-tag">REFERENCE CONTROL ROOM V2</span></div></div><div class="status-pill" id="systemStatus">● DASHBOARD READY</div></header>
 <div class="container"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"><span class="tag">LIVE MONITORING</span><span class="tag">4-DIRECTION CONTROL</span><span class="tag">EMERGENCY PRIORITY</span><span class="tag">TRAFFIC ANALYTICS</span></div>
 {% if state.error %}<div class="error">{{state.error}}</div>{% endif %}
 
