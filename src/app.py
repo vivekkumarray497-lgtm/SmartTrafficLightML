@@ -740,6 +740,50 @@ def home():
 def video_feed():
     return Response(generate_frames(), mimetype="multipart/x-mixed-replace; boundary=frame")
 
+@app.route("/api/dashboard")
+def api_dashboard():
+    """Return the existing live state with explicit per-approach signal information."""
+    state = current_state()
+    active = state.get("active_direction", "North")
+    phase = state.get("signal", "All Red")
+    vehicle_counts = state.get("directions", {})
+    pedestrian_counts = state.get("pedestrian_directions", {})
+    approaches = {}
+
+    for direction in DIRECTIONS:
+        is_active = direction == active
+        direction_phase = phase if is_active else "Red"
+        if phase == "All Red":
+            direction_phase = "All Red"
+        approaches[direction] = {
+            "vehicles": int(vehicle_counts.get(direction, 0) or 0),
+            "pedestrians": int(pedestrian_counts.get(direction, 0) or 0),
+            "signal": direction_phase,
+            "active": bool(is_active),
+            "countdown": int(state.get("countdown", 0) or 0) if is_active else 0,
+        }
+
+    state["approaches"] = approaches
+    state["camera_id"] = active_camera_id or ""
+    state["camera_direction"] = active_camera_direction or ""
+    state["vehicle_breakdown"] = {
+        "cars": int(state.get("cars", 0) or 0),
+        "bikes": int(state.get("bikes", 0) or 0),
+        "buses": int(state.get("buses", 0) or 0),
+        "trucks": int(state.get("trucks", 0) or 0),
+        "auto_rickshaws": int(state.get("auto_rickshaws", 0) or 0),
+        "pedestrians": int(state.get("pedestrians", 0) or 0),
+        "total": int(state.get("traffic", 0) or 0),
+    }
+    state["flow_metrics"] = {
+        "image_motion_px_s": float(state.get("speed", 0) or 0),
+        "estimated_stop_time_s": float(state.get("avg_waiting_time", 0) or 0),
+        "queue_roi_count": int(state.get("queue_length", 0) or 0),
+        "density": state.get("density", "NO TRAFFIC"),
+    }
+    return jsonify(state)
+
+
 @app.route("/api/state")
 def api_state():
     return jsonify(current_state())
