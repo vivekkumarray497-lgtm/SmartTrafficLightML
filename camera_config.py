@@ -11,7 +11,7 @@ CAMERAS = [
         "id": "local_webcam",
         "name": "Local USB Webcam",
         "source": 0,
-        "direction": "North",
+        "direction": "Intersection",
     },
 
 ]
