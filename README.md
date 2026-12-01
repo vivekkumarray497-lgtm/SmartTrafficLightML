@@ -18,6 +18,8 @@ A Flask-based smart traffic management application that combines computer vision
 - Modern dark, responsive dashboard with live vehicle statistics and density
 - Four-direction signal status, adaptive green duration, and countdown-to-re-evaluation
 - Reference-style traffic analytics dashboard with a live four-way junction map, vehicle-category counters, traffic-history chart, and camera-based motion/stop-time meters
+- Upload MP4/MOV/AVI/MKV/WEBM/M4V traffic clips to Colab and run the same YOLO + ByteTrack + emergency-detection pipeline over sampled video frames
+- Uploaded-video progress, processed-frame counts, annotated video preview, and Stop/Reset controls in the dashboard
 - Auto/Manual demonstration mode with manual direction selection
 - Ambulance and fire-truck emergency alerts (police excluded from emergency priority)
 - Configurable browser/server cameras with editable North/South/East/West direction
@@ -97,6 +99,22 @@ Edit `camera_config.py` and add another dictionary to `CAMERAS`:
 
 Use `0`, `1`, etc. for USB camera indices, a reachable RTSP/HTTP stream URL for an IP camera, or a video file path for testing. Replace the sample URL and credentials with values from your camera; do not commit real passwords to a public repository. Set `ACTIVE_CAMERA_ID` to the source you want selected at startup. The dashboard's **Configured Server Cameras** selector switches between entries. For a single-road camera, set direction to the approach it watches. For an overhead/full-junction view, set direction to `Intersection` to split detections into four image-centred zones. The junction should be close to the image centre; this is a visual zone estimate, not calibrated lane tracking. Only one server-side camera source is active at a time; the browser camera path is separate. Cloud hosts cannot access a webcam physically attached to your personal computer, and IP streams must be reachable from the host.
 
+## Upload and Analyze a Traffic Video
+
+The dashboard includes an **Upload Traffic Video** panel. Start the Flask app in Colab, open its HTTPS Cloudflare URL, unlock the dashboard with the private control PIN, choose a video, and click **Analyze Uploaded Video**. The video is saved temporarily in the Colab runtime and processed by the same YOLO vehicle/pedestrian detector, tracker, traffic-density calculation, and ambulance/fire-truck detector used by the live camera. The annotated sampled frames are streamed back through `/video_feed`; the dashboard refreshes vehicle counts, quadrant counts, signal status, density, and traffic history while analysis runs.
+
+- Supported file extensions: MP4, MOV, AVI, MKV, WEBM and M4V.
+- Default upload limit: 90 MB (`TRAFFIC_MAX_UPLOAD_MB` can be set before Flask starts, up to 500 MB; public tunnel/proxy limits may be lower).
+- The analyzer samples up to approximately five frames per source-video second to reduce Colab processing load while retaining tracker continuity. Progress shows sampled frames and decoded source frames.
+- Select **Full Intersection (Auto-Zones)** for an overhead video covering the whole junction with the intersection near the image centre. Select North, South, East or West for a video that shows one approach only.
+- Click **Stop / Reset Video** to stop processing and clear the active video session. Temporary uploaded files are deleted after processing.
+- The reported counts describe the latest sampled frame, while the traffic-history chart records the sequence of analyzed samples. They are not a deduplicated total of every unique vehicle that appeared throughout the entire clip.
+- Video upload and stop actions require both the dashboard CSRF token and private control PIN. Keep the Colab runtime running while the upload is analyzed.
+
+### Colab upload notes
+
+A browser upload through a public tunnel is subject to the tunnel/provider's request-size and connection limits. For a large clip, trim or compress it to a smaller MP4 before uploading. The server stores uploads under `data/uploaded_videos/` temporarily and removes them when analysis finishes.
+
 ## API Endpoints
 
 | Endpoint | Purpose |
@@ -104,7 +122,10 @@ Use `0`, `1`, etc. for USB camera indices, a reachable RTSP/HTTP stream URL for 
 | `/` | Main dashboard |
 | `/api/frame` | Process a browser-camera frame |
 | `/api/state` | Read current traffic and signal state |
-| `/api/dashboard` | Read live vehicle breakdown, camera approach, per-direction signal phases, and traffic-flow metrics |
+| `/api/dashboard` | Read live vehicle breakdown, camera approach, per-direction signal phases, traffic-flow metrics, and video-analysis progress |
+| `/api/video/upload` | Upload a traffic video and start background YOLO analysis (CSRF + control PIN required) |
+| `/api/video/status` | Read uploaded-video analysis status and progress |
+| `/api/video/stop` | Stop the active uploaded-video session and reset video metrics (CSRF + control PIN required) |
 | `/api/health` | Check server/model health |
 | `/api/history` | Read recent traffic history for dashboard chart |
 | `/api/mode` | Switch between Auto and Manual demonstration modes |
@@ -199,7 +220,7 @@ A single-approach camera is assigned to its configured road direction. In `Inter
 
 ## API request protection
 
-All dashboard POST requests under `/api/` require the session CSRF token issued with the dashboard page. Control-changing routes (mode, manual direction, emergency override, camera reset, camera selection, browser-frame processing and validation submissions) also require a private control PIN. If `TRAFFIC_CONTROL_TOKEN` is not set, Flask generates a random PIN at startup and prints it once in the server console. Enter it in the dashboard's **Dashboard control PIN** field and select **Unlock Controls**. The PIN is not written to GitHub. Refreshing the page clears the PIN from the browser.
+All dashboard POST requests under `/api/` require the session CSRF token issued with the dashboard page. Control-changing routes (mode, manual direction, emergency override, camera reset, camera selection, browser-frame processing, video upload/stop, and validation submissions) also require a private control PIN. If `TRAFFIC_CONTROL_TOKEN` is not set, Flask generates a random PIN at startup and prints it once in the server console. Enter it in the dashboard's **Dashboard control PIN** field and select **Unlock Controls**. The PIN is not written to GitHub. Refreshing the page clears the PIN from the browser.
 
 For a stable HTTPS deployment, configure a persistent secret and secure cookies before starting Flask:
 
