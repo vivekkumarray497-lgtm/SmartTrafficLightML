@@ -229,19 +229,19 @@ label{color:#9ac7d8}
 <canvas id="captureCanvas" style="display:none"></canvas>
 <img id="annotated" class="camera" alt="AI processed traffic" style="margin-top:10px">
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="startCamera()">Start Camera</button><button onclick="stopCamera()">Stop Camera</button></div>
-<p id="cameraStatus" class="muted">Browser camera mode works on cloud deployments over HTTPS. Select the road direction this camera watches before starting.</p>
+<p id="cameraStatus" class="muted">Browser camera mode works on cloud deployments over HTTPS. Choose Intersection Auto-Zones for an overhead full-junction view, or a compass direction for a single-road camera.</p>
 <label for="browserCameraDirection">Direction for browser camera</label>
 <select id="browserCameraDirection">
-<option value="North">North</option><option value="South">South</option><option value="East">East</option><option value="West">West</option>
+<option value="Intersection" selected>Full Intersection (Auto-Zones)</option><option value="North">North</option><option value="South">South</option><option value="East">East</option><option value="West">West</option>
 </select>
 <hr style="border:0;border-top:1px solid #e2e8f0;margin:18px 0">
 <h3>Configured Server Cameras</h3>
 <p class="muted">Choose a source registered in <code>camera_config.py</code> (USB camera, reachable IP/RTSP stream, or test video).</p>
-<div class="row"><div><label for="serverCameraSelect">Camera source</label><select id="serverCameraSelect"></select></div><div><label for="serverCameraDirection">Set road direction</label><select id="serverCameraDirection"><option value="North">North</option><option value="South">South</option><option value="East">East</option><option value="West">West</option></select></div></div>
+<div class="row"><div><label for="serverCameraSelect">Camera source</label><select id="serverCameraSelect"></select></div><div><label for="serverCameraDirection">Set road direction</label><select id="serverCameraDirection"><option value="Intersection">Full Intersection (Auto-Zones)</option><option value="North">North</option><option value="South">South</option><option value="East">East</option><option value="West">West</option></select></div></div>
 <div id="serverCameraInfo" class="muted">Loading configured cameras...</div>
 <div class="toolbar"><button type="button" onclick="selectServerCamera()">Use Selected Source</button><button type="button" class="secondary" onclick="refreshServerCameras()">Refresh List</button></div>
 <img id="serverCameraFeed" class="camera" alt="Configured server camera feed" style="margin-top:10px" src="/video_feed">
-<p class="muted">Counts from this camera are assigned to its selected road direction; this is not independent four-way sensing. Queue count uses a configurable normalized rectangle: set TRAFFIC_QUEUE_ROI=x1,y1,x2,y2 in the server environment. Speed is image motion in pixels/second, not calibrated km/h. A real four-road junction needs a separate calibrated camera/ROI for each approach.</p>
+<p class="muted">Intersection Auto-Zones estimates approach counts from each vehicle box centre relative to the image centre. Use a centered overhead/full-junction camera for this mode; otherwise select the single road approach the camera watches. This is image-zone assignment, not lane-level tracking. Queue count uses TRAFFIC_QUEUE_ROI=x1,y1,x2,y2. Speed is image motion in pixels/second, not calibrated km/h.</p>
 </div>
 <div class="card metrics-panel"><h2>REAL-TIME TRAFFIC DATA</h2><div class="stats">
 <div class="stat vehicle-stat"><span class="vehicle-icon">🚗</span><span class="vehicle-name">Cars</span><strong id="cars">{{state.cars}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">🏍️</span><span class="vehicle-name">Bikes</span><strong id="bikes">{{state.bikes}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">🚌</span><span class="vehicle-name">Buses</span><strong id="buses">{{state.buses}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">🚚</span><span class="vehicle-name">Trucks</span><strong id="trucks">{{state.trucks}}</strong></div><div class="stat vehicle-stat"><span class="vehicle-icon">🛺</span><span class="vehicle-name">Auto-rickshaws</span><strong id="auto_rickshaws">{{state.auto_rickshaws}}</strong></div>
