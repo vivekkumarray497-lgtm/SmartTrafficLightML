@@ -220,6 +220,23 @@ label{color:#9ac7d8}
 
 .build-tag{display:inline-block;margin-left:8px;padding:4px 7px;border:1px solid #1485a5;border-radius:4px;color:#76eaff;font-size:9px;font-weight:850;letter-spacing:1px;vertical-align:middle;background:rgba(5,73,96,.28)}
 @media(max-width:650px){.build-tag{margin:7px 0 0;display:table}}
+
+.video-upload-console{margin-top:15px;padding:14px;border:1px solid #176087;border-radius:8px;background:linear-gradient(145deg,rgba(5,34,55,.94),rgba(5,22,39,.96));}
+.video-upload-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.video-upload-heading>div{display:flex;flex-direction:column;gap:4px}
+.video-upload-heading b{font-size:11px;letter-spacing:1.1px;color:#8deeff}
+.video-upload-heading small{font-size:10px;color:#83abc0}
+.video-upload-console>p{margin:8px 0}
+.video-upload-fields{grid-template-columns:minmax(0,1.25fr) minmax(180px,.75fr)}
+.video-upload-console input[type=file]{font-size:11px;padding:8px;min-width:0}
+.video-upload-actions{align-items:center}
+.video-upload-actions button{margin-top:8px}
+.video-progress-track{height:9px;margin-top:13px;border-radius:20px;background:#14364e;overflow:hidden;border:1px solid #1a4d69}
+.video-progress-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#0ea5e9,#22d3ee,#35e0aa);border-radius:20px;transition:width .25s}
+.video-progress-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:7px;color:#91c7d9;font-size:10px}
+.video-progress-meta b{color:#dffaff}
+@media(max-width:650px){.video-upload-fields{grid-template-columns:1fr}.video-upload-console{padding:11px}}
+
 </style>
 </head>
 <body>
@@ -234,6 +251,37 @@ label{color:#9ac7d8}
 <canvas id="captureCanvas" style="display:none"></canvas>
 <img id="annotated" class="camera" alt="AI processed traffic" style="margin-top:10px">
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="startCamera()">Start Camera</button><button onclick="stopCamera()">Stop Camera</button></div>
+
+<div class="video-upload-console">
+  <div class="video-upload-heading">
+    <div><b>UPLOAD TRAFFIC VIDEO</b><small>AI video analysis · Colab processing</small></div>
+    <span class="pill-small">YOLO + TRACKING</span>
+  </div>
+  <p class="muted">Choose an MP4, MOV, AVI, MKV, WEBM or M4V traffic clip. The uploaded video is analyzed frame-by-frame and its traffic metrics update the dashboard.</p>
+  <div class="row video-upload-fields">
+    <div>
+      <label for="trafficVideoFile">Traffic video file (maximum 90 MB)</label>
+      <input id="trafficVideoFile" type="file" accept=".mp4,.mov,.avi,.mkv,.webm,.m4v,video/*">
+    </div>
+    <div>
+      <label for="trafficVideoDirection">Camera coverage</label>
+      <select id="trafficVideoDirection">
+        <option value="Intersection" selected>Full Intersection (Auto-Zones)</option>
+        <option value="North">North Approach</option>
+        <option value="South">South Approach</option>
+        <option value="East">East Approach</option>
+        <option value="West">West Approach</option>
+      </select>
+    </div>
+  </div>
+  <div class="toolbar video-upload-actions">
+    <button type="button" id="analyzeVideoBtn" onclick="uploadTrafficVideo()">Analyze Uploaded Video</button>
+    <button type="button" id="stopVideoBtn" class="secondary" onclick="stopTrafficVideo()" disabled>Stop / Reset Video</button>
+  </div>
+  <div class="video-progress-track"><span id="videoProgressBar"></span></div>
+  <div class="video-progress-meta"><b id="videoProgressText">0% · Waiting for video</b><span id="videoFrameCount">0 frames processed</span></div>
+  <p id="videoAnalysisStatus" class="muted">Unlock dashboard controls with the PIN before uploading a video.</p>
+</div>
 <p id="cameraStatus" class="muted">Browser camera mode works on cloud deployments over HTTPS. Choose Intersection Auto-Zones for an overhead full-junction view, or a compass direction for a single-road camera.</p>
 <label for="browserCameraDirection">Direction for browser camera</label>
 <select id="browserCameraDirection">
@@ -373,6 +421,7 @@ let cameraStream = null;
 let captureTimer = null;
 let processing = false;
 let latestSceneId = '';
+let videoUploadInProgress = false;
 
 function csrfHeaders(extra = {}) {
   const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
@@ -660,6 +709,7 @@ function render(s) {
   renderOperationalEvaluation(s.operational_evaluation);
   renderModelEvaluation(s);
   renderLiveCameraActivity(s);
+  renderVideoAnalysis(s.video_analysis || {});
 
   const validationButton = document.getElementById('saveValidationSampleBtn');
   if (validationButton) validationButton.disabled = s.mode !== 'Auto' || ['Not started', 'Camera stopped'].includes(s.updated_at);
@@ -851,6 +901,149 @@ async function selectServerCamera() {
   }
 }
 refreshServerCameras();
+
+
+function renderVideoAnalysis(video) {
+  if (!video) return;
+  const state = String(video.state || 'idle');
+  const progress = Math.max(0, Math.min(100, Number(video.progress || 0)));
+  const running = ['queued', 'processing', 'stopping'].includes(state);
+  const progressBar = document.getElementById('videoProgressBar');
+  const progressText = document.getElementById('videoProgressText');
+  const frameCount = document.getElementById('videoFrameCount');
+  const status = document.getElementById('videoAnalysisStatus');
+  const uploadButton = document.getElementById('analyzeVideoBtn');
+  const stopButton = document.getElementById('stopVideoBtn');
+
+  if (progressBar) progressBar.style.width = progress + '%';
+  if (progressText) {
+    progressText.textContent = state === 'completed'
+      ? '100% · Analysis complete'
+      : progress.toFixed(1) + '% · ' + state.replace('_', ' ').toUpperCase();
+  }
+  if (frameCount) {
+    frameCount.textContent = Number(video.processed_frames || 0).toLocaleString() +
+      ' sampled frames' + (Number(video.total_frames || 0) > 0
+        ? ' / ' + Number(video.total_frames).toLocaleString() + ' source frames' : '');
+  }
+  if (status && video.message) {
+    status.textContent = video.filename
+      ? video.filename + ' · ' + video.message
+      : video.message;
+  }
+  if (uploadButton) uploadButton.disabled = running || videoUploadInProgress;
+  if (stopButton) stopButton.disabled = videoUploadInProgress || !(
+    running || state === 'completed'
+  );
+}
+
+function uploadTrafficVideo() {
+  const fileInput = document.getElementById('trafficVideoFile');
+  const status = document.getElementById('videoAnalysisStatus');
+  const uploadButton = document.getElementById('analyzeVideoBtn');
+  const file = fileInput.files && fileInput.files[0];
+
+  if (!controlApiToken) {
+    status.textContent = 'Dashboard locked. Enter the Colab server PIN in Signal Control Mode and click Unlock Controls first.';
+    return;
+  }
+  if (cameraStream) {
+    status.textContent = 'Stop the browser live camera before uploading a traffic video.';
+    return;
+  }
+  if (!file) {
+    status.textContent = 'Choose a traffic video file first.';
+    return;
+  }
+  const allowed = ['.mp4', '.mov', '.avi', '.mkv', '.webm', '.m4v'];
+  const extension = '.' + (file.name.split('.').pop() || '').toLowerCase();
+  if (!allowed.includes(extension)) {
+    status.textContent = 'Unsupported format. Choose MP4, MOV, AVI, MKV, WEBM or M4V.';
+    return;
+  }
+  const maxBytes = 90 * 1024 * 1024;
+  if (file.size > maxBytes) {
+    status.textContent = 'Video is larger than 90 MB. Compress or trim it before uploading through the Colab tunnel.';
+    return;
+  }
+
+  const payload = new FormData();
+  payload.append('video', file);
+  payload.append('direction', document.getElementById('trafficVideoDirection').value);
+
+  videoUploadInProgress = true;
+  uploadButton.disabled = true;
+  status.textContent = 'Uploading ' + file.name + ' to the Colab runtime...';
+
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/video/upload');
+  Object.entries(controlHeaders()).forEach(([key, value]) => xhr.setRequestHeader(key, value));
+
+  xhr.upload.addEventListener('progress', event => {
+    if (event.lengthComputable) {
+      const percent = event.total ? event.loaded / event.total * 100 : 0;
+      document.getElementById('videoProgressBar').style.width = percent.toFixed(1) + '%';
+      document.getElementById('videoProgressText').textContent =
+        'Uploading · ' + percent.toFixed(1) + '%';
+      status.textContent = 'Uploading video to Colab: ' + file.name;
+    }
+  });
+
+  xhr.addEventListener('load', async () => {
+    videoUploadInProgress = false;
+    let data = {};
+    try { data = JSON.parse(xhr.responseText || '{}'); } catch (error) {}
+    if (xhr.status < 200 || xhr.status >= 300) {
+      status.textContent = 'Video upload failed: ' + (data.error || 'HTTP ' + xhr.status);
+      uploadButton.disabled = false;
+      return;
+    }
+
+    status.textContent = data.message || 'Video received. Starting AI analysis...';
+    const preview = document.getElementById('annotated');
+    if (preview) preview.src = '/video_feed?uploaded=' + Date.now();
+    renderVideoAnalysis({
+      state: 'queued', filename: data.filename,
+      progress: 0, processed_frames: 0, total_frames: 0,
+      message: data.message
+    });
+    await refresh();
+  });
+
+  xhr.addEventListener('error', () => {
+    videoUploadInProgress = false;
+    uploadButton.disabled = false;
+    status.textContent = 'Upload connection failed. Check the Colab server and Cloudflare tunnel, then retry.';
+  });
+  xhr.addEventListener('abort', () => {
+    videoUploadInProgress = false;
+    uploadButton.disabled = false;
+    status.textContent = 'Video upload was cancelled.';
+  });
+  xhr.send(payload);
+}
+
+async function stopTrafficVideo() {
+  const status = document.getElementById('videoAnalysisStatus');
+  if (!controlApiToken) {
+    status.textContent = 'Unlock dashboard controls with the Colab PIN before stopping video analysis.';
+    return;
+  }
+  try {
+    const response = await fetch('/api/video/stop', {
+      method: 'POST',
+      headers: controlHeaders()
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not stop video analysis.');
+    status.textContent = data.message || 'Video stop requested.';
+    const preview = document.getElementById('annotated');
+    if (preview) preview.removeAttribute('src');
+    await refresh();
+  } catch (error) {
+    status.textContent = 'Stop failed: ' + error.message;
+  }
+}
 
 async function startCamera() {
   try {
